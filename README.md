@@ -30,29 +30,6 @@ python3 -m http.server 8080
 
 Harus lewat server HTTP (bukan `file://`) karena data dimuat dengan `fetch()`.
 
-## Publikasikan ke GitHub Pages
-
-1. Buat repo baru, mis. `byon-world-grandprix-digital-twin`, lalu upload seluruh isi folder ini (termasuk `.nojekyll`).
-2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**, pilih `main` dan folder `/ (root)`.
-3. Tunggu 1–2 menit. Situs tampil di `https://<username>.github.io/byon-world-grandprix-digital-twin/`.
-
-## Struktur
-
-```
-index.html          UI: intro, rail tampilan, panel tab, timebar, dialog "Cara membuat"
-css/style.css       Tema fight-night (Oswald + Inter)
-js/config.js        Versi SDK, nama kredit, koordinat arena, waktu malam laga
-js/main.js          Scene, layer, tampilan, kursi, analisis, cuaca, panel
-js/arena.js         Model prosedural Indonesia Arena (fasad, atap, tribun, ring, rig)
-js/fight.js         Petarung, simulasi laga, walkout, kamera
-js/geo.js           Frame lokal arena + mesh builder
-data/event.json     Info event + daftar sumber
-data/fighters.json  16 petarung, negara, bracket perempat final
-data/context.json   Footprint OSM, simpul transit, landmark GBK
-```
-
-Ganti nama kredit di `js/config.js` (`CREDIT.name`).
-
 ## Yang diukur vs yang dimodelkan
 
 - **Dari data:** lokasi & footprint Indonesia Arena, posisi stasiun/halte & landmark (OpenStreetMap), elevasi (Esri World Elevation), citra (Esri World Imagery), gedung sekitar (OpenStreetMap 3D Buildings), cuaca (Open-Meteo), data event dari media.
