@@ -41,7 +41,7 @@ Harus lewat server HTTP (bukan `file://`) karena data dimuat dengan `fetch()`.
 Untuk tiap baris kursi: `D` = jarak pandang mata ke tengah ring, `a` = sudut ke kanvas.
 `skor = 100 × (0,75 × clamp(1 − (D − 8)/72) + 0,25 × sA)`, dengan `sA = 1` untuk 8°–30°, turun ke 0,6 di 0° dan ke 0,5 di 45° atau lebih.
 
-## Catatan teknis
+## Catatan
 
 - ArcGIS Maps SDK for JavaScript **5.2** dimuat sebagai ES module dari `js.arcgis.com`. Esri merekomendasikan build npm untuk produksi; untuk demo/mockup statis cara CDN ini cukup. Versi dapat diganti di `js/config.js` dan `index.html` (stylesheet tema).
 - Butuh browser dengan WebGL2. Tidak memerlukan API key karena semua layanan yang dipakai publik.
@@ -49,8 +49,3 @@ Untuk tiap baris kursi: `D` = jarak pandang mata ke tengah ring, `a` = sudut ke 
 ## Sumber data event
 
 Lihat tab **Event → Sumber data event** di aplikasi atau `data/event.json`. Rangkuman: Liputan6, ANTARA, Bola.com, Bola.net, Beyond Kickboxing, RRI, BYONTIX, Wikipedia, OpenStreetMap.
-
-## Lisensi
-
-Kode: MIT (lihat `LICENSE`). Data pihak ketiga mengikuti lisensinya masing-masing (lihat `NOTICE`).
-Konsep terinspirasi dari [Sports Venue Digital Twin — Empower Field at Mile High](https://b-connolly.github.io/sports-venue-digital-twin/) karya Brian Connolly; seluruh kode di repo ini ditulis terpisah dan tidak menyalin kode repo tersebut.
