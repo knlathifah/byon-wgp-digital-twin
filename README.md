@@ -1,12 +1,9 @@
 # BYON World Grand Prix 2026 — Venue Digital Twin (fan mockup)
 
-Digital twin 3D **Indonesia Arena (GBK Senayan, Jakarta)** dalam konfigurasi malam laga
-**BYON World Grand Prix 2026 — Sabtu, 12 Desember 2026, 19.00 WIB**, dibangun dengan
-**ArcGIS Maps SDK for JavaScript 5.2**. Tanpa build step, tanpa API key: cukup publikasikan
-folder ini dengan GitHub Pages.
+Digital twin 3D **Indonesia Arena (GBK Senayan, Jakarta)** 
+**BYON World Grand Prix 2026 — Sabtu, 12 Desember 2026**, dibangun dengan
+**ArcGIS Maps SDK for JavaScript 5.2**. 
 
-> Mockup independen penggemar untuk edukasi dan promosi teknologi GIS.
-> Tidak berafiliasi dengan BYON Combat, PPKGBK, maupun Kemenpora. Tidak memakai logo atau foto resmi.
 
 ## Fitur
 
