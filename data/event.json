@@ -32,7 +32,12 @@
   ],
   "promoterFacts": [
     "BYON Combat has staged 14 fight nights and broken Asia's pay-per-view record three times (RRI, August 2026).",
-    "BYON Combat Showbiz 7 at the World Trade Centre Kuala Lumpur sold out at least 3,000 tickets (ANTARA, April 2026)."
+    "Showbiz 5 drew 536,573 pay-per-view purchases on Vidio at IDR 49,000 before tax \u2014 a MURI national record for the most PPV transactions by a combat-sports show (Bola.com, 2025).",
+    "PPV buyers grew from 300,000 at Showbiz 3 to over 400,000 at Showbiz 4, which set the Southeast Asia record, and on to 536,573 at Showbiz 5 (Liputan6, 2025).",
+    "Around 100,000 of Showbiz 4's PPV buyers were in Malaysia \u2014 BYON's first large cross-border audience (BYON internal data, 2025).",
+    "Every card is sold in three currencies \u2014 IDR 59,000 / RM 17 / US$6 \u2014 so each event is a cross-border digital transaction (The Star, April 2026).",
+    "BYON Combat Showbiz 7 at the World Trade Centre Kuala Lumpur sold out at least 3,000 tickets, the first BYON event held outside Indonesia (ANTARA, April 2026).",
+    "Showbiz 8 brought together fighters from Indonesia, Malaysia, Iran, Turkey and Ireland, taking BYON's reach beyond ASEAN (RRI, August 2026)."
   ],
   "sources": [
     { "title": "Liputan6 — BYON World Grand Prix 2026 set to make history", "url": "https://sport.liputan6.com/sport/read/8331694/byon-world-grand-prix-2026-siap-cetak-sejarah-16-petarung-dunia-rebut-dua-gelar-juara-di-indonesia-arena" },
@@ -42,6 +47,10 @@
     { "title": "Bola.com — The 16 contenders of BYON World Grand Prix 2026", "url": "https://www.bola.com/ragam/read/8331744/16-kontender-terbaik-nasional-dan-internasional-siap-getarkan-indonesia-arena-lewat-byon-world-grand-prix-2026" },
     { "title": "Bola.net — Putra Abdullah vs Nyong Nelson", "url": "https://www.bola.net/olahraga_lain_lain/putra-abdullah-vs-nyong-nelson-byon-world-grand-prix-dua-tak-terkalahkan-satu-tiket-final-di--f4ea6f.html" },
     { "title": "RRI — BYON Combat expands global reach with Showbiz 8", "url": "https://rri.co.id/en/sport/2687587/byon-combat-expands-global-reach-with-showbiz-8-in-jakarta" },
+    { "title": "Bola.com \u2014 BYON Combat Showbiz Vol.5 sets the MURI pay-per-view record", "url": "https://www.bola.com/ragam/read/6145855/byon-madness-siap-menggebrak-suguhkan-13-pertarungan-spektakuler" },
+    { "title": "Liputan6 \u2014 BYON 4 breaks the Southeast Asia pay-per-view record", "url": "https://www.liputan6.com/bola/read/6005477/4-pertarungan-utama-byon-madness-tayang-di-sctv" },
+    { "title": "The Star \u2014 BYON Combat Showbiz 7 in Kuala Lumpur, pay-per-view pricing", "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/04/24/fight-fest-in-kl---indonesia-top-class-combat-sports-festival-byon-combat-showbiz-7-begins-at-pwtc-on-saturday-april-25" },
+    { "title": "ANTARA \u2014 BYON Combat Showbiz 7 debuts in Kuala Lumpur", "url": "https://www.antaranews.com/berita/5540803/ajang-pertarungan-byon-combat-siap-dihelat-di-kuala-lumpur-sabtu" },
     { "title": "ANTARA — BYON Combat Showbiz 8 winners", "url": "https://sulteng.antaranews.com/berita/391388/daftar-pemenang-byon-combat-dari-ammarul-sampai-wong-jhonson" },
     { "title": "BYONTIX — BYON World Grandprix 2026", "url": "https://byontix.com/events/byon-world-grandprix-2026" },
     { "title": "Wikipedia — Indonesia Arena", "url": "https://en.wikipedia.org/wiki/Indonesia_Arena" },
