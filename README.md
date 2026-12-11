@@ -6,7 +6,7 @@ A 3D digital twin of **Indonesia Arena (GBK Senayan, Jakarta)** set up for
 
 **Live:** https://knlathifah.github.io/byon-wgp-digital-twin/
 
-Created by **Khadijah Nurul Lathifah**, GIS Analyst.
+Created by **Khadijah Nurul Lathifah**, powered by Esri.
 
 ## What's inside
 
