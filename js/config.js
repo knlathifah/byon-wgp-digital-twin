@@ -3,8 +3,8 @@ export const SDK_VERSION = "5.2";
 export const SDK = `https://js.arcgis.com/${SDK_VERSION}/@arcgis/core`;
 
 export const CREDIT = {
-  name: "Nurul",
-  role: "GIS Analyst · combat sports fan",
+  name: "Khadijah Nurul Lathifah",
+  role: "GIS Analyst · combat sports enthusiast",
   link: "",
 };
 

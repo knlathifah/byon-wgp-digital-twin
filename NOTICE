@@ -1,7 +1,18 @@
-BYON World Grand Prix 2026 — Venue Digital Twin 
+BYON World Grand Prix 2026 — Venue Digital Twin
+Created by Khadijah Nurul Lathifah.
+
+An independent concept. It is not an official product of BYON Combat, Pusat
+Pengelolaan Komplek Gelora Bung Karno (PPKGBK) or the Ministry of Youth and
+Sports of the Republic of Indonesia (Kemenpora).
 
 Third-party material
 --------------------
+
+BYON World Grand Prix branding and fighter portraits
+  The event logo (assets/brand) and the fighter portraits (assets/fighters) are
+  taken from BYON World Grand Prix promotional material (the Ring of Fame
+  banner at Indonesia Arena). They remain the property of their owners. On the
+  ring canvas the logo is shown without its ring of national flags.
 
 OpenStreetMap
   Arena footprint (way 29203124), podium footprint, transit stops/stations and
@@ -23,4 +34,4 @@ Event information
   the full list of source URLs. Facts are summarised, not reproduced.
 
 Fonts
-  Oswald and Inter via Google Fonts (SIL Open Font License).
+  Barlow Condensed and Plus Jakarta Sans via Google Fonts (SIL Open Font License).

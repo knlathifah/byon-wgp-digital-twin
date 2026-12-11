@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>BYON World Grand Prix 2026 — Venue Digital Twin (fan mockup)</title>
-<meta name="description" content="Digital twin 3D Indonesia Arena untuk BYON World Grand Prix 2026: layout venue, view dari kursi, 16 petarung, bracket, dan simulasi laga. Dibangun dengan ArcGIS Maps SDK for JavaScript." />
+<title>BYON World Grand Prix 2026 — Venue Digital Twin</title>
+<meta name="description" content="A 3D digital twin of Indonesia Arena for BYON World Grand Prix 2026: venue layout, view from any seat, exit times, all 16 fighters, the bracket and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
 <meta property="og:title" content="BYON World Grand Prix 2026 — Venue Digital Twin" />
-<meta property="og:description" content="Indonesia Arena dalam 3D: tribun, ring, view dari kursi, bracket 61 kg & 67 kg, simulasi laga. ArcGIS Maps SDK for JavaScript." />
+<meta property="og:description" content="Indonesia Arena in 3D: seating bowl, ring, view from your seat, exit times, the 61 kg and 67 kg brackets, the Ring of Fame and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
+<meta property="og:image" content="./assets/brand/byon-wgp-logo.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='5' width='22' height='22' rx='3' fill='%23e0182d'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://js.arcgis.com" crossorigin />
 <link rel="preconnect" href="https://services.arcgisonline.com" crossorigin />
@@ -14,102 +15,105 @@
 <link rel="preconnect" href="https://elevation3d.arcgis.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://js.arcgis.com/5.2/@arcgis/core/assets/esri/themes/dark/main.css" />
 <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-<div id="viewDiv" aria-label="Scene 3D Indonesia Arena"></div>
+<div id="viewDiv" aria-label="3D scene of Indonesia Arena"></div>
 <div class="vignette" aria-hidden="true"></div>
 
 <!-- Intro / loading curtain -->
 <section id="intro" class="intro">
   <div class="intro__inner">
+    <img class="intro__logo" src="./assets/brand/byon-wgp-logo-ring.webp" alt="BYON World Grand Prix" width="220" height="197" />
     <p class="eyebrow">Venue digital twin · Senayan, Jakarta</p>
     <h1 class="display">BYON World<br />Grand Prix <span>2026</span></h1>
-    <p class="subtitle">Indonesia Arena · Sabtu, 12 Desember 2026 · 19.00 WIB</p>
+    <p class="subtitle">Indonesia Arena · Saturday 12 December 2026 · 7 PM WIB</p>
     <p class="lede">
-      16 petarung, dua kelas, satu malam. Jelajahi arena dalam 3D: layout venue, pandangan dari kursi,
-      bracket, profil petarung, dan simulasi laga, dibangun di browser dengan ArcGIS Maps SDK for JavaScript.
+      16 fighters, two weight classes, one night. Explore the arena in 3D: the venue layout, the view from any seat,
+      exit times, the bracket, the Ring of Fame, and a fight you can play, all running in the browser on ArcGIS Maps SDK for JavaScript.
     </p>
-    <div class="loadbar" role="progressbar" aria-label="Memuat scene"><span id="loadfill" class="loadbar__fill"></span></div>
-    <p id="loadmsg" class="loadmsg">Memuat…</p>
-    <button id="enter" class="enter" disabled>Masuk arena</button>
+    <div class="loadbar" role="progressbar" aria-label="Loading the scene"><span id="loadfill" class="loadbar__fill"></span></div>
+    <p id="loadmsg" class="loadmsg">Loading…</p>
+    <button id="enter" class="enter" disabled>Enter the arena</button>
   </div>
-  <p class="intro__foot">Dibuat oleh <span class="credit-name"></span> · Powered by Esri<br /><small>Mockup independen penggemar, tidak berafiliasi dengan BYON Combat.</small></p>
+  <p class="intro__foot">Created by <b class="credit-name"></b> · <span class="credit-role"></span> · Built with ArcGIS Maps SDK for JavaScript</p>
 </section>
 
 <!-- Left rail: title, views, layers -->
-<aside class="rail" aria-label="Tampilan dan lapisan">
+<aside class="rail" aria-label="Views and layers">
   <header class="masthead">
-    <span class="masthead__eyebrow">Digital twin · fan mockup</span>
+    <span class="masthead__eyebrow">Venue digital twin</span>
     <span class="masthead__title">BYON World Grand Prix 2026</span>
     <span class="masthead__sub">Indonesia Arena, GBK Senayan</span>
   </header>
   <section class="card">
-    <h2>Tampilan</h2>
+    <h2>Views</h2>
     <div id="views" class="views"></div>
     <p id="viewNote" class="note"></p>
   </section>
   <details class="card layers">
-    <summary><h2>Lapisan &amp; lampu</h2></summary>
-    <label class="field">Atap
-      <select id="roofSel"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="off">Sembunyikan</option></select>
+    <summary><h2>Layers &amp; lights</h2></summary>
+    <label class="field">Roof
+      <select id="roofSel"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="off">Hidden</option></select>
     </label>
-    <label class="tog"><input type="checkbox" id="lyrFacade" checked /> Fasad</label>
-    <label class="tog"><input type="checkbox" id="lyrRig" checked /> Truss &amp; layar tengah</label>
-    <label class="tog"><input type="checkbox" id="lyrHouse" checked /> Lampu arena (interior)</label>
-    <label class="tog"><input type="checkbox" id="lyrRingLights" checked /> Lampu ring</label>
-    <label class="tog"><input type="checkbox" id="lyrOsm" checked /> Gedung OSM 3D</label>
-    <label class="tog"><input type="checkbox" id="lyrContext" checked /> Label GBK &amp; transit</label>
-    <label class="tog"><input type="checkbox" id="lyrAccess" /> Garis akses transit</label>
+    <label class="tog"><input type="checkbox" id="lyrFacade" checked /> Facade</label>
+    <label class="tog"><input type="checkbox" id="lyrRig" checked /> Truss &amp; centre screen</label>
+    <label class="tog"><input type="checkbox" id="lyrHouse" checked /> House lights (indoors)</label>
+    <label class="tog"><input type="checkbox" id="lyrRingLights" checked /> Ring lights</label>
+    <label class="tog"><input type="checkbox" id="lyrOsm" checked /> OSM 3D buildings</label>
+    <label class="tog"><input type="checkbox" id="lyrContext" checked /> GBK &amp; transit labels</label>
+    <label class="tog"><input type="checkbox" id="lyrAccess" /> Transit access lines</label>
   </details>
 </aside>
 
 <!-- Right dock -->
-<aside class="dock" aria-label="Informasi event">
-  <button id="dockToggle" class="dock__toggle" type="button" aria-label="Buka/tutup panel">Panel</button>
+<aside class="dock" aria-label="Event information">
+  <button id="dockToggle" class="dock__toggle" type="button" aria-label="Open or close the panel">Panel</button>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="event" aria-selected="true">Event</button>
     <button role="tab" data-tab="bracket" aria-selected="false" tabindex="-1">Bracket</button>
-    <button role="tab" data-tab="fighters" aria-selected="false" tabindex="-1">Petarung</button>
-    <button role="tab" data-tab="seat" aria-selected="false" tabindex="-1">Kursi</button>
-    <button role="tab" data-tab="sim" aria-selected="false" tabindex="-1">Simulasi</button>
-    <button role="tab" data-tab="analysis" aria-selected="false" tabindex="-1">Analisis</button>
-    <button role="tab" data-tab="vision" aria-selected="false" tabindex="-1">Visi</button>
+    <button role="tab" data-tab="fighters" aria-selected="false" tabindex="-1">Fighters</button>
+    <button role="tab" data-tab="sim" aria-selected="false" tabindex="-1">Fight</button>
+    <button role="tab" data-tab="seat" aria-selected="false" tabindex="-1">Seats</button>
+    <button role="tab" data-tab="analysis" aria-selected="false" tabindex="-1">Analysis</button>
+    <button role="tab" data-tab="vision" aria-selected="false" tabindex="-1">Vision</button>
   </nav>
 
   <div class="panes">
     <!-- EVENT -->
     <section class="pane" id="pane-event" role="tabpanel">
-      <p class="kicker">Malam lahirnya dua juara dunia pertama kickstriking</p>
+      <p class="kicker">The night the first two kickstriking world champions are crowned</p>
       <h3 class="big" id="evDate"></h3>
       <p class="muted" id="evVenue"></p>
       <div id="countdown" class="countdown" aria-live="polite"></div>
       <dl id="evFormat" class="kv"></dl>
       <h4>Venue</h4>
       <dl id="evVenueFacts" class="kv"></dl>
-      <h4>Jalan menuju Grand Prix</h4>
+      <h4>Road to the Grand Prix</h4>
       <ol id="evTimeline" class="timeline"></ol>
-      <h4>BYON Combat dalam angka</h4>
+      <h4>BYON Combat in numbers</h4>
       <ul id="evPromoter" class="bullets"></ul>
-      <details class="sources"><summary>Sumber data event</summary><ul id="sources"></ul></details>
+      <details class="sources"><summary>Event data sources</summary><ul id="sources"></ul></details>
     </section>
 
     <!-- BRACKET -->
     <section class="pane" id="pane-bracket" role="tabpanel" hidden>
-      <div class="seg" id="divSwitch" role="group" aria-label="Kelas">
+      <div class="seg" id="divSwitch" role="group" aria-label="Weight class">
         <button type="button" data-div="61" aria-pressed="true">Lightweight 61 kg</button>
         <button type="button" data-div="67" aria-pressed="false">Welterweight 67 kg</button>
       </div>
       <div id="bracket" class="bracket"></div>
-      <p class="fine">Pasangan perempat final hasil live drawing Press Conference 1 (7 Nov 2026). Penempatan sudut merah/biru di mockup ini ilustratif.</p>
+      <p class="fine">Quarter-final pairings from the live draw at Press Conference 1 (7 Nov 2026). Red and blue corner assignments here are illustrative.</p>
     </section>
 
     <!-- FIGHTERS -->
     <section class="pane" id="pane-fighters" role="tabpanel" hidden>
-      <div class="seg" id="rosterSwitch" role="group" aria-label="Filter kelas">
-        <button type="button" data-div="all" aria-pressed="true">Semua (16)</button>
+      <div class="rof-head"><h3>Ring of Fame</h3><button type="button" class="linkbtn" id="rofGo">See it in 3D ›</button></div>
+      <div id="rof" class="rof" aria-label="Ring of Fame, in banner order"></div>
+      <div class="seg" id="rosterSwitch" role="group" aria-label="Filter by weight class">
+        <button type="button" data-div="all" aria-pressed="true">All (16)</button>
         <button type="button" data-div="61" aria-pressed="false">61 kg</button>
         <button type="button" data-div="67" aria-pressed="false">67 kg</button>
       </div>
@@ -117,141 +121,215 @@
       <div id="fighterDetail" class="fdetail" hidden></div>
     </section>
 
-    <!-- SEAT -->
-    <section class="pane" id="pane-seat" role="tabpanel" hidden>
-      <h3>Pandangan dari kursi</h3>
-      <div class="seatnav">
-        <button type="button" id="seatPrev" class="icon" aria-label="Section sebelumnya">‹</button>
-        <select id="seatSel" aria-label="Pilih section"></select>
-        <button type="button" id="seatNext" class="icon" aria-label="Section berikutnya">›</button>
+    <!-- FIGHT -->
+    <section class="pane" id="pane-sim" role="tabpanel" hidden>
+      <h3>Fight</h3>
+      <label class="field">Bout<select id="simBout"></select></label>
+      <div class="seg" id="simMode" role="group" aria-label="Mode">
+        <button type="button" data-mode="play" aria-pressed="true">Play: you vs AI</button>
+        <button type="button" data-mode="watch" aria-pressed="false">Watch: AI vs AI</button>
       </div>
-      <button type="button" id="seatTake" class="btn primary wide">Duduk di sini</button>
-      <div class="meter" aria-hidden="true"><span id="seatMeter"></span></div>
-      <dl id="seatStats" class="kv"></dl>
-      <label class="tog"><input type="checkbox" id="seatLos" /> Uji garis pandang ke ring (Line of Sight)</label>
-      <p id="losResult" class="note" aria-live="polite"></p>
-      <fieldset class="seg-radio">
-        <legend>Warnai tribun</legend>
-        <label><input type="radio" name="seatMode" value="zone" checked /> Zona</label>
-        <label><input type="radio" name="seatMode" value="crowd" /> Penonton</label>
-        <label><input type="radio" name="seatMode" value="sight" /> Skor pandang</label>
-      </fieldset>
-      <div id="scoreLegend" class="legend" hidden><span>0</span><i></i><span>100</span></div>
-      <p class="fine">Klik section mana pun di scene untuk memilihnya. Posisi kursi dimodelkan dari proporsi arena pada umumnya, bukan denah tiket resmi: anggap sebagai <em>vantage point</em>, bukan nomor kursi.</p>
+      <div class="opts">
+        <label class="field inline">Rounds<select id="simLen"><option value="60">3 × 1 min</option><option value="90" selected>3 × 90 s</option><option value="180">3 × 3 min</option></select></label>
+        <label class="field inline" id="simDiffWrap">Opponent<select id="simDiff"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select></label>
+        <label class="field inline" id="simSpeedWrap" hidden>Speed<select id="simSpeed"><option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option></select></label>
+      </div>
+      <div class="row">
+        <button type="button" id="simStart" class="btn primary">Start fight</button>
+        <button type="button" id="simPause" class="btn" disabled>Pause</button>
+        <button type="button" id="simStop" class="btn ghost">Close</button>
+      </div>
+      <p class="you" id="simYou"></p>
+      <div class="seg small" id="simCams" role="group" aria-label="Camera">
+        <button type="button" data-cam="broadcast">Broadcast</button><button type="button" data-cam="behind">Behind you</button>
+        <button type="button" data-cam="ringside">Ringside</button><button type="button" data-cam="overhead">Overhead</button>
+        <button type="button" data-cam="free">Free</button>
+      </div>
+      <details class="keys" open>
+        <summary>Controls</summary>
+        <dl class="kv keys__list">
+          <div><dt>Move</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys (forward = towards your opponent)</dd></div>
+          <div><dt>Punches</dt><dd><kbd>J</kbd> jab · <kbd>K</kbd> cross · <kbd>L</kbd> hook · <kbd>U</kbd> uppercut</dd></div>
+          <div><dt>Kicks</dt><dd><kbd>I</kbd> high kick · <kbd>O</kbd> low kick · <kbd>P</kbd> knee</dd></div>
+          <div><dt>Defence</dt><dd>hold <kbd>Space</kbd> to block · <kbd>Shift</kbd> to slip</dd></div>
+        </dl>
+        <p class="fine">On a phone, use the on-screen pad. Press a strike while one is finishing to chain a combo.</p>
+      </details>
+      <h4>Fight analytics</h4>
+      <table id="simStats" class="stats"></table>
+      <table id="simCards" class="stats cards"></table>
+      <p class="fine"><b>Game simulation, not a prediction.</b> Each strike has a range window, wind-up, stamina cost, base damage and accuracy: jabs land more often but hit softer than power shots, accuracy and power fall as stamina drops, and shots landed while the opponent is throwing count as counters. Three knockdowns in a round is a TKO; otherwise the 10-point-must scorecards decide. The AI uses each fighter's style profile (aggression, kicking, pace), not real fight data. At a real venue, positions would come from optical or wearable tracking streamed through ArcGIS Velocity.</p>
     </section>
 
-    <!-- SIM -->
-    <section class="pane" id="pane-sim" role="tabpanel" hidden>
-      <h3>Simulasi laga</h3>
-      <label class="field">Laga<select id="simBout"></select></label>
-      <div class="row">
-        <button type="button" id="simPlay" class="btn primary">Putar</button>
-        <label class="field inline">Kecepatan
-          <select id="simSpeed"><option value="5">×5</option><option value="10" selected>×10</option><option value="20">×20</option><option value="40">×40</option></select>
-        </label>
-        <button type="button" id="simStop" class="btn ghost">Tutup</button>
+    <!-- SEATS -->
+    <section class="pane" id="pane-seat" role="tabpanel" hidden>
+      <h3>View from a seat</h3>
+      <div class="seatnav">
+        <button type="button" id="seatPrev" class="icon" aria-label="Previous section">‹</button>
+        <select id="seatSel" aria-label="Choose a section"></select>
+        <button type="button" id="seatNext" class="icon" aria-label="Next section">›</button>
       </div>
-      <div class="seg small" id="simRounds" role="group" aria-label="Lompat ke ronde">
-        <button type="button" data-r="1">Ronde 1</button><button type="button" data-r="2">Ronde 2</button><button type="button" data-r="3">Ronde 3</button>
-      </div>
-      <p class="clock" id="simClock">Pilih laga lalu tekan Putar.</p>
-      <div class="seg small" id="simCams" role="group" aria-label="Kamera">
-        <button type="button" data-cam="broadcast">Broadcast</button><button type="button" data-cam="ringside">Ringside</button>
-        <button type="button" data-cam="overhead">Atas</button><button type="button" data-cam="red">Sudut merah</button>
-        <button type="button" data-cam="blue">Sudut biru</button><button type="button" data-cam="free">Bebas</button>
-      </div>
-      <p class="gap">Jarak antar petarung <b id="simGap">—</b></p>
-      <table id="simStats" class="stats"></table>
-      <p class="fine"><b>Simulasi ilustratif</b>, bukan data pertandingan: gerak dibangkitkan model acak-terarah yang di-seed dari nama petarung, gaya disederhanakan, dan simulasi <b>tidak menentukan pemenang</b>. Durasi ronde diasumsikan 3 menit. Di venue sungguhan, posisi berasal dari tracking optik/wearable yang dialirkan lewat ArcGIS Velocity.</p>
+      <button type="button" id="seatTake" class="btn primary wide">Sit here</button>
+      <div class="meter" aria-hidden="true"><span id="seatMeter"></span></div>
+      <dl id="seatStats" class="kv"></dl>
+      <label class="tog"><input type="checkbox" id="seatLos" /> Test the line of sight to the ring</label>
+      <p id="losResult" class="note" aria-live="polite"></p>
+      <fieldset class="seg-radio">
+        <legend>Colour the stands by</legend>
+        <label><input type="radio" name="seatMode" value="zone" checked /> Zone</label>
+        <label><input type="radio" name="seatMode" value="crowd" /> Crowd</label>
+        <label><input type="radio" name="seatMode" value="sight" /> View score</label>
+        <label><input type="radio" name="seatMode" value="egress" /> Exit time</label>
+      </fieldset>
+      <div id="scoreLegend" class="legend" hidden><span>0</span><i></i><span>100</span></div>
+      <div id="egressLegend" class="legend egress" hidden><span>≤ 3 min</span><i></i><span>8 min+</span></div>
+      <p id="egressNote" class="fine" hidden></p>
+      <p class="fine">Click any section in the scene to select it. Seat positions are modelled from typical arena proportions, not the official ticketing map: treat them as vantage points, not seat numbers.</p>
     </section>
 
     <!-- ANALYSIS -->
     <section class="pane" id="pane-analysis" role="tabpanel" hidden>
-      <h3>Alat analisis 3D</h3>
+      <h3>3D analysis tools</h3>
       <div id="tools" class="tools">
-        <button type="button" data-tool="distance">Ukur jarak 3D</button>
-        <button type="button" data-tool="area">Ukur luas</button>
-        <button type="button" data-tool="los">Garis pandang</button>
+        <button type="button" data-tool="distance">Measure 3D distance</button>
+        <button type="button" data-tool="area">Measure area</button>
+        <button type="button" data-tool="los">Line of sight</button>
         <button type="button" data-tool="viewshed">Viewshed</button>
-        <button type="button" data-tool="slice">Potong (slice)</button>
-        <button type="button" data-tool="clear" class="ghost">Hapus semua</button>
+        <button type="button" data-tool="slice">Slice</button>
+        <button type="button" data-tool="clear" class="ghost">Clear all</button>
       </div>
-      <p id="toolHint" class="note" aria-live="polite">Pilih alat, lalu klik di scene. Esc membatalkan.</p>
+      <p id="toolHint" class="note" aria-live="polite">Pick a tool, then click in the scene. Esc cancels.</p>
       <p id="toolResult" class="result" aria-live="polite"></p>
-      <h4>Akses transit dari Indonesia Arena</h4>
+      <h4>Transit access from Indonesia Arena</h4>
       <table id="accessTable" class="stats access"></table>
-      <p class="fine">*Estimasi: jarak garis lurus × 1,3 (faktor jalan berliku) pada 80 m/menit. Simpul transit dari OpenStreetMap. Nyalakan “Garis akses transit” atau pilih tampilan “Akses transit”.</p>
-      <h4>Cuaca</h4>
-      <p id="wxLive" class="note">Memuat cuaca live…</p>
+      <p class="fine">*Estimate: straight-line distance × 1.3 (route detour factor) at 80 m per minute. Stops and stations from OpenStreetMap. Turn on “Transit access lines” or pick the “Transit access” view.</p>
+      <h4>Weather</h4>
+      <p id="wxLive" class="note">Loading live weather…</p>
       <p id="wxFight" class="note"></p>
-      <p class="fine">Data cuaca: Open-Meteo.com (CC BY 4.0).</p>
+      <p class="fine">Weather data: Open-Meteo.com (CC BY 4.0). Rain and fog are drawn outside only: inside the arena the roof keeps the weather out.</p>
     </section>
 
     <!-- VISION -->
     <section class="pane vision" id="pane-vision" role="tabpanel" hidden>
-      <p class="kicker">Gagasan</p>
-      <h3>Dari fight night ke stadion combat sports nasional</h3>
-      <p>Penonton combat sports di Indonesia sedang tumbuh, dan promotor lokal sudah membuktikan malam laga bisa menjual tiket dan siaran berbayar. Jika suatu hari dibangun stadion khusus tinju dan combat sports, apalagi yang difasilitasi pemerintah seperti Kemenpora, keputusan besarnya bisa diuji lebih dulu di digital twin seperti ini.</p>
+      <p class="kicker">An idea worth testing</p>
+      <h3>From fight night to a national combat sports arena</h3>
+      <p>Combat sports audiences in Indonesia are growing, and local promoters have shown that a fight night can sell out arenas and pay-per-view. A purpose-built boxing and combat sports arena, especially one facilitated by the Ministry of Youth and Sports (Kemenpora), could host international events year-round and bring in foreign visitors and foreign-exchange earnings. The big decisions behind it can be tested first in a digital twin like this one.</p>
       <ol class="vlist">
-        <li><b>Di mana dibangun?</b> Uji akses transit, jarak ke hotel, kepadatan penduduk, dan lahan tersedia sebelum memilih tapak. Di mockup ini: tab Analisis → akses transit.</li>
-        <li><b>Berapa kursi dan seberapa dekat?</b> Arena multifungsi dirancang untuk lapangan basket; arena khusus ring bisa merapatkan tribun. Skor pandang per section menunjukkan selisihnya. Di mockup ini: Kursi → Skor pandang.</li>
-        <li><b>Apakah setiap kursi melihat ring?</b> Line of sight dan viewshed dari tiap section memeriksa halangan rig, layar, dan kolom.</li>
-        <li><b>Bagaimana malam laga dijalankan?</b> Lorong walkout, posisi kamera siaran, rig lampu, cuaca, dan arus penonton dapat disimulasikan bersama.</li>
-        <li><b>Data live.</b> Tracking petarung dan sensor kerumunan dapat dialirkan secara real time (ArcGIS Velocity) untuk statistik siaran dan keselamatan penonton.</li>
-        <li><b>Dampak ekonomi.</b> Asal penonton, okupansi hotel, dan pergerakan wisatawan olahraga dapat dipetakan untuk menghitung kontribusi ke devisa.</li>
+        <li><b>Where should it be built?</b> Compare transit access, hotel supply, population and available land before choosing a site. Here: Analysis → transit access.</li>
+        <li><b>How many seats, and how close?</b> A multi-purpose arena is laid out for a basketball court; a ring-only arena can pull the stands in. The per-section view score shows the difference. Here: Seats → View score.</li>
+        <li><b>Can everyone get out safely?</b> Exit times per section, checked against an 8-minute planning benchmark, show where more exit width is needed. Here: Seats → Exit time.</li>
+        <li><b>Does every seat see the ring?</b> Line of sight and viewsheds from each section check for blocking by the rig, screen and columns.</li>
+        <li><b>How does fight night run?</b> Walkout tunnel, broadcast camera positions, lighting rig, weather and crowd flow can be rehearsed together.</li>
+        <li><b>Economic impact.</b> Where fans travel from, hotel occupancy and sports-tourist movement can be mapped to estimate the contribution to foreign-exchange earnings.</li>
       </ol>
+      <h4>How this maps to ArcGIS</h4>
+      <ul class="bullets alt">
+        <li><b>Reality capture</b> (ArcGIS Reality, drone imagery) replaces the modelled shell with a measured mesh.</li>
+        <li><b>Indoor GIS</b> (ArcGIS Indoors, ArcGIS IPS) adds floors, rooms, wayfinding and live indoor positioning.</li>
+        <li><b>Event operations</b> (Special Event Operations solution) plans security posts, medical points, gates and staffing.</li>
+        <li><b>Real time</b> (ArcGIS Velocity) streams fighter tracking, crowd sensors and gate counts.</li>
+        <li><b>Site selection &amp; economics</b> (ArcGIS Business Analyst, ArcGIS Urban) compares candidate sites and catchments.</li>
+      </ul>
       <dl class="kv">
-        <div><dt>Kemenpora ke Indonesia Arena</dt><dd class="kemDist">—</dd></div>
-        <div><dt>Kursi dalam model ini (estimasi)</dt><dd><span id="seatTotal">—</span></dd></div>
-        <div><dt>Kapasitas resmi Indonesia Arena</dt><dd>16.500</dd></div>
+        <div><dt>Seats in this model (estimate)</dt><dd><span id="seatTotal">—</span></dd></div>
+        <div><dt>Official capacity of Indonesia Arena</dt><dd>16,500</dd></div>
       </dl>
-      <p class="fine">Mockup independen untuk edukasi dan promosi teknologi GIS. Tidak berafiliasi dengan BYON Combat, PPKGBK, maupun Kemenpora.</p>
     </section>
   </div>
 </aside>
 
 <!-- Bottom time + weather bar -->
-<div class="timebar" role="group" aria-label="Waktu dan cuaca">
+<div class="timebar" role="group" aria-label="Time and weather">
   <span id="timeLabel" class="timebar__label">—</span>
-  <input id="timeSlider" type="range" min="0" max="1439" step="5" value="1140" aria-label="Jam (WIB)" />
-  <button type="button" id="btnFightNight" class="chip">Malam laga</button>
-  <button type="button" id="btnNow" class="chip">Sekarang</button>
-  <span id="lightBadge" class="badge" hidden title="Di dalam arena atau saat atap dibuka, scene memakai pencahayaan buatan (VirtualLighting), bukan matahari">Lampu arena</span>
-  <select id="weatherSel" aria-label="Cuaca">
-    <option value="live">Cuaca live Jakarta</option>
-    <option value="forecast" disabled>Prakiraan 12 Des</option>
-    <option value="sunny">Cerah</option><option value="cloudy">Berawan</option>
-    <option value="rainy">Hujan</option><option value="foggy">Kabut</option>
+  <input id="timeSlider" type="range" min="0" max="1439" step="5" value="1140" aria-label="Time of day (WIB)" />
+  <button type="button" id="btnFightNight" class="chip">Fight night</button>
+  <button type="button" id="btnNow" class="chip">Now</button>
+  <span id="lightBadge" class="badge" hidden title="Inside the arena, or with the roof opened up, the scene uses the house lights (VirtualLighting) instead of the sun, and outdoor rain or fog is not drawn">Indoors</span>
+  <select id="weatherSel" aria-label="Weather">
+    <option value="sunny" selected>Clear</option>
+    <option value="cloudy">Cloudy</option>
+    <option value="rainy">Rain</option>
+    <option value="foggy">Fog</option>
+    <option value="live">Live Jakarta weather</option>
+    <option value="forecast" disabled>Forecast for 12 Dec</option>
   </select>
 </div>
 
-<!-- HUD for simulation / walkout -->
+<!-- Walkout HUD -->
 <div id="hud" class="hud" hidden aria-live="polite"><b id="hudTitle"></b><span id="hudSub"></span></div>
+
+<!-- Fight overlay -->
+<div id="game" class="game" hidden>
+  <div class="gbar" aria-live="off">
+    <div class="gside red">
+      <img id="gRedImg" alt="" />
+      <div class="gmeta"><b id="gRedName"></b><span id="gRedTag"></span>
+        <div class="hp"><i id="gRedHp"></i></div><div class="sta"><i id="gRedSt"></i></div></div>
+    </div>
+    <div class="gmid"><span id="gRound">Round 1</span><b id="gClock">1:30</b><span id="gScore" class="gscore"></span></div>
+    <div class="gside blue">
+      <div class="gmeta"><b id="gBlueName"></b><span id="gBlueTag"></span>
+        <div class="hp"><i id="gBlueHp"></i></div><div class="sta"><i id="gBlueSt"></i></div></div>
+      <img id="gBlueImg" alt="" />
+    </div>
+  </div>
+  <div id="callout" class="callout" aria-live="assertive"></div>
+  <div id="ticker" class="ticker" aria-hidden="true"></div>
+  <div id="pad" class="pad" aria-label="Fight controls">
+    <div class="dpad">
+      <button type="button" data-in="fwd" aria-label="Step in">▲</button>
+      <button type="button" data-in="left" aria-label="Circle left">◀</button>
+      <button type="button" data-in="right" aria-label="Circle right">▶</button>
+      <button type="button" data-in="back" aria-label="Step back">▼</button>
+    </div>
+    <div class="moves">
+      <button type="button" data-in="jab">Jab<kbd>J</kbd></button>
+      <button type="button" data-in="cross">Cross<kbd>K</kbd></button>
+      <button type="button" data-in="hook">Hook<kbd>L</kbd></button>
+      <button type="button" data-in="upper">Upper<kbd>U</kbd></button>
+      <button type="button" data-in="kick" class="kick">High kick<kbd>I</kbd></button>
+      <button type="button" data-in="lowkick" class="kick">Low kick<kbd>O</kbd></button>
+      <button type="button" data-in="knee" class="kick">Knee<kbd>P</kbd></button>
+      <button type="button" data-in="block" class="def">Block<kbd>Space</kbd></button>
+      <button type="button" data-in="dodge" class="def">Slip<kbd>Shift</kbd></button>
+    </div>
+  </div>
+  <div id="result" class="result-card" hidden role="dialog" aria-labelledby="resTitle">
+    <p class="kicker" id="resKicker"></p>
+    <h3 id="resTitle"></h3>
+    <p id="resMethod" class="muted"></p>
+    <table id="resCards" class="stats cards"></table>
+    <table id="resStats" class="stats"></table>
+    <div class="row"><button type="button" class="btn primary" id="resAgain">Rematch</button><button type="button" class="btn" id="resClose">Close</button></div>
+  </div>
+</div>
 
 <!-- Credits -->
 <footer class="credit">
-  <button type="button" id="btnAbout" class="linkbtn">Cara membuat</button>
-  <span>Dibuat oleh <b class="credit-name"></b> · <a href="https://developers.arcgis.com/javascript/latest/" target="_blank" rel="noopener">Powered by Esri</a></span>
+  <span>Created by <b class="credit-name"></b></span>
+  <span class="credit-role"></span>
+  <span><a href="https://developers.arcgis.com/javascript/latest/" target="_blank" rel="noopener">ArcGIS Maps SDK for JavaScript</a> · <button type="button" id="btnAbout" class="linkbtn">How it was built</button></span>
 </footer>
 
 <!-- How this was made -->
 <dialog id="about" class="about" aria-labelledby="aboutTitle">
-  <button type="button" id="aboutClose" class="icon close" aria-label="Tutup">×</button>
-  <h2 id="aboutTitle">Cara mockup ini dibuat</h2>
-  <p>Semua yang terlihat di layar digambar langsung di browser. Tidak ada video atau render jadi: scene 3D di-streaming dan dibangun saat halaman dibuka.</p>
+  <button type="button" id="aboutClose" class="icon close" aria-label="Close">×</button>
+  <h2 id="aboutTitle">How this digital twin was built</h2>
+  <p>Everything on screen is drawn live in the browser. There is no video and no pre-rendered model: the 3D scene streams in and is generated when the page opens.</p>
   <ol class="how">
-    <li><b>Venue di peta.</b> Citra Esri World Imagery, elevasi World Elevation, dan layer OpenStreetMap 3D Buildings. Blok Indonesia Arena pada layer OSM disaring dengan <code>SceneFilter</code> (disjoint) agar digantikan model arena.</li>
-    <li><b>Fasad dari footprint asli.</b> Dinding mengikuti poligon Indonesia Arena di OpenStreetMap (way 29203124, ±148 × 118 m). Atap kubah, tinggi bangunan, dan interior dimodelkan.</li>
-    <li><b>Mesh prosedural.</b> 44 section tribun bertingkat, 5 blok ringside, ring 7,3 m, truss lampu, layar tengah, dan lorong walkout dibuat dengan <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Material emisif menyala saat malam.</li>
-    <li><b>Skor pandang.</b> Untuk tiap baris: jarak pandang ke tengah ring dan sudut ke kanvas. Skor = 75% jarak (penuh di ≤8 m, nol di ≥80 m) + 25% sudut (ideal 8–30°).</li>
-    <li><b>Simulasi laga.</b> Model gerak acak-terarah, di-seed dari nama petarung; statistik (kecepatan, jarak tempuh, kontrol tengah ring) dihitung di browser. Bukan data tracking dan tidak memprediksi hasil.</li>
-    <li><b>Analisis.</b> <code>DirectLineMeasurementAnalysis</code>, <code>AreaMeasurementAnalysis</code>, <code>LineOfSightAnalysis</code>, <code>ViewshedAnalysis</code>, dan <code>SliceAnalysis</code>; matahari dan cuaca lewat <code>environment</code> SceneView dengan data Open-Meteo.</li>
-    <li><b>Tanpa build step.</b> ArcGIS Maps SDK for JavaScript <span class="sdk-ver"></span> dimuat sebagai ES module dari CDN; cukup GitHub Pages.</li>
+    <li><b>The venue on the map.</b> Esri World Imagery, World Elevation and the OpenStreetMap 3D Buildings layer. The OSM block for Indonesia Arena is filtered out with a <code>SceneFilter</code> (disjoint) so the arena model replaces it.</li>
+    <li><b>A facade from the real footprint.</b> The walls follow the Indonesia Arena polygon in OpenStreetMap (way 29203124, about 148 × 118 m). The domed roof, building height and interior are modelled.</li>
+    <li><b>Procedural meshes.</b> 44 stepped seating sections, 5 ringside blocks, a 7.3 m ring with the event logo, a lighting truss, a centre-hung screen, the walkout runway and the Ring of Fame banner, all built with <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Emissive materials light up at night.</li>
+    <li><b>View score.</b> For each row: the sight distance to the centre of the ring and the angle down to the canvas. Score = 75% distance (full at ≤ 8 m, zero at ≥ 80 m) + 25% angle (ideal 8–30°).</li>
+    <li><b>Exit time.</b> Seats in each section ÷ (exit width × flow rate) plus walking time to the nearest gate. Flow rates follow stadium safety planning practice (about 79 people per metre per minute on stairs, 109 on the level); the 8-minute benchmark is the usual planning target. Exits and gates are modelled, not surveyed.</li>
+    <li><b>Playable fight.</b> Jointed fighters posed every frame with two-bone inverse kinematics on <code>MeshTransform</code>; a combat model with range, stamina, guard, slips, counters, knockdowns and scorecards.</li>
+    <li><b>Analysis.</b> <code>DirectLineMeasurementAnalysis</code>, <code>AreaMeasurementAnalysis</code>, <code>LineOfSightAnalysis</code>, <code>ViewshedAnalysis</code> and <code>SliceAnalysis</code>; sun and weather through the SceneView <code>environment</code>, with Open-Meteo data for live conditions.</li>
+    <li><b>No build step.</b> ArcGIS Maps SDK for JavaScript <span class="sdk-ver"></span> loads as ES modules from the CDN, so GitHub Pages is all it needs.</li>
   </ol>
-  <p class="fine">Data event dari pemberitaan media (lihat tab Event → Sumber). Footprint, halte, dan stasiun © OpenStreetMap contributors (ODbL). Mockup ini independen dan tidak berafiliasi dengan BYON Combat, PPKGBK, maupun Kemenpora. Tidak memakai logo atau foto resmi.</p>
+  <p class="fine">Event facts from media reports (Event tab → sources). Fighter portraits and the event logo are from BYON World Grand Prix promotional material. Footprints, stops and stations © OpenStreetMap contributors (ODbL). An independent concept by <span class="credit-name"></span>; not an official BYON Combat, PPKGBK or Kemenpora product.</p>
 </dialog>
 
-<noscript><p class="noscript">Mockup ini membutuhkan JavaScript dan WebGL2.</p></noscript>
+<noscript><p class="noscript">This digital twin needs JavaScript and WebGL2.</p></noscript>
 <script type="module" src="./js/main.js"></script>
 </body>
 </html>

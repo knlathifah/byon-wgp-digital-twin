@@ -17,6 +17,8 @@ export const RING = {
   postTop: 2.6,
 };
 const WALL_H = 30, ROOF_RISE = 10;
+/** Ring of Fame banner on the south forecourt (position approximate). */
+export const ROF = { u0: -15, u1: 15, v: -68, z0: 0.2, z1: 3.0 };
 const FLOOR = { A: 27, B: 19, n: 4 };
 const TUNNEL = { from: 174, to: 186 };            // degrees, west end of the lower bowl
 const LOWER = { rows: 16, z0: 0.9, z1: 10.5, sections: 20, k: 0.40 };
@@ -47,12 +49,27 @@ const scoreColor = (s) => {
   return t < 0.5 ? mix([40, 48, 70], [200, 16, 46], t / 0.5) : mix([200, 16, 46], [250, 205, 70], (t - 0.5) / 0.5);
 };
 
+/**
+ * Egress model (planning estimate, not a certified calculation).
+ * Each section empties through its exits at the stairway flow rate used in
+ * stadium safety planning (UK Green Guide: about 79 people per metre of exit
+ * width per minute on stairs, 109 on the level). Walking time to the nearest
+ * facade gate is added. The result is compared with the 8-minute egress time
+ * commonly used as the planning benchmark.
+ */
+export const EGRESS = { stairFlow: 79, levelFlow: 109, target: 8, gateWidth: 3.6, gates: [15, 75, 105, 165, 195, 255, 285, 345] };
+const egressColor = (min) => {
+  const t = clamp01((min - 2.5) / (EGRESS.target - 2.5));
+  return t < 0.5 ? mix([40, 170, 110], [235, 190, 60], t / 0.5) : mix([235, 190, 60], [220, 40, 50], (t - 0.5) / 0.5);
+};
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
 function superRadius(phi) {
   const c = Math.abs(Math.cos(phi)) / FLOOR.A, s = Math.abs(Math.sin(phi)) / FLOOR.B;
   return Math.pow(Math.pow(c, FLOOR.n) + Math.pow(s, FLOOR.n), -1 / FLOOR.n);
 }
 
-export function createArena({ frame, footprintLonLat, layer, Graphic }) {
+export function createArena({ frame, footprintLonLat, layer, Graphic, roster = null }) {
   const origin = frame.origin();
   const foot = footprintLonLat.map(([lon, lat]) => frame.fromLonLat(lon, lat));
   const wallR = (phi) => rayRadius(foot, phi) - 3.5;
@@ -77,15 +94,40 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
     }
     // floor blocks around the ring: [u0,u1,v0,v1, rows along u?]
     const floor = [
-      { id: "RS-N", name: "Ringside Utara", u: [-12, 12], v: [7.5, 15.5], facing: "v" },
-      { id: "RS-S", name: "Ringside Selatan", u: [-12, 12], v: [-15.5, -8.5], facing: "v" },
-      { id: "RS-E", name: "Ringside Timur", u: [7.5, 22.5], v: [-6.5, 6.5], facing: "u" },
-      { id: "RS-W1", name: "Ringside Barat (utara walkout)", u: [-22.5, -7.5], v: [2.2, 6.5], facing: "u" },
-      { id: "RS-W2", name: "Ringside Barat (selatan walkout)", u: [-22.5, -7.5], v: [-6.5, -2.2], facing: "u" },
+      { id: "RS-N", name: "Ringside North", u: [-12, 12], v: [7.5, 15.5], facing: "v" },
+      { id: "RS-S", name: "Ringside South", u: [-12, 12], v: [-15.5, -8.5], facing: "v" },
+      { id: "RS-E", name: "Ringside East", u: [7.5, 22.5], v: [-6.5, 6.5], facing: "u" },
+      { id: "RS-W1", name: "Ringside West (north of walkout)", u: [-22.5, -7.5], v: [2.2, 6.5], facing: "u" },
+      { id: "RS-W2", name: "Ringside West (south of walkout)", u: [-22.5, -7.5], v: [-6.5, -2.2], facing: "u" },
     ];
     for (const f of floor) sections.push({ ...f, tier: "floor" });
 
     for (const s of sections) Object.assign(s, measureSection(s));
+    finishEgress();
+  }
+
+  function egress(s, r, phi, seats, t) {
+    // nearest facade gate along the concourse
+    let gate = 0, best = Infinity;
+    EGRESS.gates.forEach((g, i) => { const d = Math.abs((((phi / DEG - g) % 360) + 540) % 360 - 180); if (d < best) { best = d; gate = i; } });
+    const ringR = (superRadius(phi) + wallR(phi)) / 2;
+    const concourseWalk = ringR * best * DEG + (wallR(phi) - ringR);
+    let width, flow, inside;
+    if (s.tier === "floor") { width = 3.0; flow = EGRESS.levelFlow; inside = r * 0.6; }
+    else if (s.tier === "lower") { width = 2.4; flow = EGRESS.stairFlow; inside = (t.rows / 2) * 0.85 * 1.4; }
+    else { width = 3.2; flow = EGRESS.stairFlow; inside = (t.rows / 2) * 0.9 * 1.5; }
+    return { gate, exitWidth: width, egressVom: seats / (width * flow), egressWalk: (inside / 0.5 + concourseWalk / 1.1) / 60 };
+  }
+  /** Sections that share a gate queue at it: the slower of the two queues dominates. */
+  function finishEgress() {
+    const load = EGRESS.gates.map(() => 0);
+    for (const s of sections) load[s.gate] += s.seats;
+    for (const s of sections) {
+      const gateMin = load[s.gate] / (EGRESS.gateWidth * EGRESS.levelFlow);
+      s.egressFlow = Math.max(s.egressVom, gateMin);
+      s.egressGate = gateMin; s.gateLoad = load[s.gate];
+      s.egress = Math.round((s.egressFlow + s.egressWalk) * 10) / 10;
+    }
   }
 
   function tierSpan(s, phi) {
@@ -105,7 +147,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
       const fv = s.facing === "v" ? (cv > 0 ? s.v[0] + 2.5 : s.v[1] - 2.5) : cv;
       const eye = [fu, fv, 0.45 + 0.75];
       const sc = sightScore(Math.hypot(fu, fv), eye[2]);
-      return { rows, seats, eye, ...sc, zone: "Ringside (lantai)" };
+      return { rows, seats, eye, ...sc, zone: "Ringside (floor)", ...egress(s, Math.hypot(cu, cv), Math.atan2(cv, cu), seats) };
     }
     const am = ((s.a0 + s.a1) / 2) * DEG;
     const t = tierSpan(s, am);
@@ -119,7 +161,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
       seats += Math.floor((rr * (s.a1 - s.a0 - 1.2) * DEG) / 0.5);
     }
     const sc = sightScore(Math.hypot(u, v), z);
-    return { rows: t.rows, seats, eye: [u, v, z], phi: am, ...sc, zone: s.tier === "lower" ? "Tribun bawah" : "Tribun atas" };
+    return { rows: t.rows, seats, eye: [u, v, z], phi: am, ...sc, zone: s.tier === "lower" ? "Lower bowl" : "Upper bowl", ...egress(s, Math.hypot(u, v), am, seats, t) };
   }
 
   function buildSection(s) {
@@ -127,7 +169,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
     const R = rng(Number(s.id.replace(/\D/g, "")) * 7919 + (s.tier === "floor" ? s.id.length * 31 : 0));
     const zoneCol = C[s.tier === "floor" ? "ringside" : s.tier];
     const crowd = state.mode === "crowd";
-    const seatCol = (score) => state.mode === "sight" ? scoreColor(score) : zoneCol;
+    const seatCol = (score) => state.mode === "sight" ? scoreColor(score) : state.mode === "egress" ? egressColor(s.egress) : zoneCol;
 
     if (s.tier === "floor") {
       const along = s.facing === "v" ? s.u : s.v, across = s.facing === "v" ? s.v : s.u;
@@ -166,7 +208,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
         const [mu, mv] = polar(rmid, (pA + pB) / 2, 0);
         const sc = sightScore(Math.hypot(mu, mv), zHi + 1.2).score;
         // riser (front face of the step)
-        mb.quad("seat", polar(rAin, pA, zLo), polar(rBin, pB, zLo), polar(rBin, pB, zHi), polar(rAin, pA, zHi), mix(state.mode === "sight" ? scoreColor(sc) : zoneCol, [0, 0, 0], 0.55));
+        mb.quad("seat", polar(rAin, pA, zLo), polar(rBin, pB, zLo), polar(rBin, pB, zHi), polar(rAin, pA, zHi), mix(seatCol(sc), [0, 0, 0], 0.55));
         if (!crowd) {
           mb.quad("seat", polar(rAin, pA, zHi), polar(rBin, pB, zHi), polar(rBout, pB, zHi), polar(rAout, pA, zHi),
             row % 2 ? mix(seatCol(sc), [0, 0, 0], 0.12) : seatCol(sc));
@@ -264,17 +306,20 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
   }
 
   /* ---------- ring ---------- */
+  const DISPLAY = '"Barlow Condensed", "Arial Narrow", sans-serif';
   function ringTexture() {
     const cv = document.createElement("canvas"); cv.width = cv.height = 1024;
     const x = cv.getContext("2d");
-    x.fillStyle = "#14161f"; x.fillRect(0, 0, 1024, 1024);
-    x.strokeStyle = "#c8102e"; x.lineWidth = 18; x.strokeRect(40, 40, 944, 944);
-    x.beginPath(); x.arc(512, 512, 210, 0, Math.PI * 2); x.fillStyle = "#c8102e"; x.fill();
-    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.font = "700 92px Oswald, Arial Narrow, sans-serif"; x.fillText("WORLD", 512, 470);
-    x.font = "700 64px Oswald, Arial Narrow, sans-serif"; x.fillText("GRAND PRIX", 512, 560);
-    x.font = "500 44px Oswald, Arial Narrow, sans-serif"; x.fillStyle = "#d4a72c";
-    x.fillText("JAKARTA · 12.12.2026", 512, 860); x.save(); x.translate(512, 164); x.rotate(Math.PI); x.fillText("INDONESIA ARENA", 0, 0); x.restore();
+    const bg = x.createRadialGradient(512, 512, 80, 512, 512, 720); bg.addColorStop(0, "#15161d"); bg.addColorStop(1, "#08080b");
+    x.fillStyle = bg; x.fillRect(0, 0, 1024, 1024);
+    x.strokeStyle = "#d4a72c"; x.lineWidth = 10; x.strokeRect(34, 34, 956, 956);
+    x.strokeStyle = "rgba(212,167,44,0.35)"; x.lineWidth = 3; x.strokeRect(56, 56, 912, 912);
+    const logo = images.ringLogo;
+    if (logo) { const w = 640, h = (w * logo.height) / logo.width; x.drawImage(logo, 512 - w / 2, 500 - h / 2, w, h); }
+    else { x.fillStyle = "#d4a72c"; x.textAlign = "center"; x.font = `700 130px ${DISPLAY}`; x.fillText("BYON", 512, 500); }
+    x.fillStyle = "#d4a72c"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = `600 44px ${DISPLAY}`; x.fillText("JAKARTA · 12.12.2026", 512, 900);
+    x.save(); x.translate(512, 124); x.rotate(Math.PI); x.fillText("INDONESIA ARENA", 0, 0); x.restore();
     return cv;
   }
 
@@ -315,16 +360,69 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
   function screenTexture() {
     const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 576;
     const x = cv.getContext("2d");
-    const gr = x.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, "#1a0508"); gr.addColorStop(1, "#05050a");
+    const gr = x.createLinearGradient(0, 0, 0, 576); gr.addColorStop(0, "#1a1406"); gr.addColorStop(1, "#05050a");
     x.fillStyle = gr; x.fillRect(0, 0, 1024, 576);
-    x.fillStyle = "#c8102e"; x.fillRect(0, 0, 1024, 18); x.fillRect(0, 558, 1024, 18);
+    x.fillStyle = "#d4a72c"; x.fillRect(0, 0, 1024, 14); x.fillRect(0, 562, 1024, 14);
+    const logo = images.fullLogo;
+    if (logo) { const h = 430, w = (h * logo.width) / logo.height; x.drawImage(logo, 512 - w / 2, 24, w, h); }
     x.textAlign = "center"; x.fillStyle = "#fff";
-    x.font = "700 120px Oswald, Arial Narrow, sans-serif"; x.fillText("WORLD", 512, 190);
-    x.font = "700 104px Oswald, Arial Narrow, sans-serif"; x.fillText("GRAND PRIX", 512, 310);
-    x.fillStyle = "#d4a72c"; x.font = "500 58px Oswald, Arial Narrow, sans-serif"; x.fillText("61 KG  ·  67 KG", 512, 410);
-    x.fillStyle = "#ffffffcc"; x.font = "400 46px Oswald, Arial Narrow, sans-serif"; x.fillText("12 · 12 · 2026   INDONESIA ARENA", 512, 500);
+    x.font = `600 50px ${DISPLAY}`; x.fillText("61 KG  ·  67 KG  ·  12.12.2026", 512, 520);
     return cv;
   }
+
+  /* ---------- Ring of Fame banner (outside the arena) ---------- */
+  function ringOfFameTexture(list, countries) {
+    const W = 4096, H = 384, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d");
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2a2410"); bg.addColorStop(0.55, "#5a4716"); bg.addColorStop(1, "#8a6b1c");
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(0,0,0,0.35)"; x.fillRect(0, 0, W, 36);
+    const n = list.length, logoW = 560, pad = 22;
+    const pw = (W - logoW - pad * (n + 2)) / n, ph = H - 70;
+    const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px, py + h); x.lineTo(px, py + r); x.arcTo(px, py, px + r, py, r); x.arcTo(px + w, py, px + w, py + r, r); x.lineTo(px + w, py + h); x.closePath(); };
+    let px = pad;
+    list.forEach((f, i) => {
+      if (i === n / 2) {
+        const logo = images.fullLogo;
+        if (logo) { const h = H - 50, w = (h * logo.width) / logo.height; x.drawImage(logo, px + (logoW - w) / 2, 42, w, h); }
+        px += logoW + pad;
+      }
+      const py = 52;
+      const g = x.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, "#3b3114"); g.addColorStop(1, "#b08a2a");
+      rr(px, py, pw, ph, pw * 0.45); x.fillStyle = g; x.fill();
+      x.save(); rr(px, py, pw, ph, pw * 0.45); x.clip();
+      const img = images.faces[f.id];
+      if (img) { const iw = pw * 1.05, ih = (iw * img.height) / img.width; x.globalAlpha = 0.98; x.drawImage(img, px + (pw - iw) / 2, py + 64, iw, ih); x.globalAlpha = 1; }
+      const fade = x.createLinearGradient(0, py + ph * 0.55, 0, py + ph); fade.addColorStop(0, "rgba(176,138,42,0)"); fade.addColorStop(1, "rgba(176,138,42,0.95)");
+      x.fillStyle = fade; x.fillRect(px, py, pw, ph);
+      x.restore();
+      rr(px, py, pw, ph, pw * 0.45); x.strokeStyle = "#f0cf6a"; x.lineWidth = 3; x.stroke();
+      // flag
+      const cols = countries[f.country]?.colors ?? ["#888"], fw = pw * 0.42, fh = 26, fx = px + (pw - fw) / 2, fy = py + 22;
+      cols.forEach((c, k) => { x.fillStyle = c; x.fillRect(fx, fy + (fh / cols.length) * k, fw, fh / cols.length + 0.5); });
+      // name
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "alphabetic";
+      const parts = (f.nickname && f.id === "kkcal" ? "KKCAL" : f.name.toUpperCase()).split(" ");
+      x.font = `700 ${Math.round(pw * 0.2)}px ${DISPLAY}`;
+      const l1 = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0], l2 = parts.length > 1 ? parts[parts.length - 1] : "";
+      x.fillText(l1, px + pw / 2, py + ph - (l2 ? 40 : 18), pw - 10);
+      if (l2) x.fillText(l2, px + pw / 2, py + ph - 12, pw - 10);
+      px += pw + pad;
+    });
+    x.fillStyle = "#f3d27a"; x.font = `600 24px ${DISPLAY}`; x.textAlign = "left"; x.fillText("BYON WORLD GRAND PRIX 2026 · RING OF FAME", 28, 26);
+    x.textAlign = "right"; x.fillText("INDONESIA ARENA · 12.12.2026", W - 28, 26);
+    return cv;
+  }
+  function buildRingOfFame() {
+    const mb = new MeshBuilder(frame);
+    const { u0, u1, v, z0, z1 } = ROF;
+    // banner faces south (towards -v)
+    mb.quad("rof", [u0, v, z0], [u1, v, z0], [u1, v, z1], [u0, v, z1], [255, 255, 255], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+    mb.box("rofback", u0 - 0.15, u1 + 0.15, v + 0.02, v + 0.3, z0 - 1.5, z1 + 0.15, [24, 22, 18]);
+    mb.box("rofback", u0 - 0.15, u1 + 0.15, v - 0.6, v + 0.3, z0 - 1.5, z0, [70, 64, 52]);
+    return mb;
+  }
+
   function buildRig() {
     const mb = new MeshBuilder(frame);
     const T = 7.5, z0 = 12, z1 = 12.6, w = 0.3;
@@ -404,11 +502,15 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
       clad: { metallic: 0.1, roughness: 0.6, emissiveColor: [190, 205, 235], emissiveStrength: n ? 0.14 : 0 },
       roof: { metallic: 0.15, roughness: 0.55, emissiveColor: [190, 205, 235], emissiveStrength: n ? 0.06 : 0, color: [255, 255, 255, state.roof === "xray" ? 0.22 : 1], alphaMode: state.roof === "xray" ? "blend" : "opaque" },
       canvas: { colorTexture: textures.ring, emissiveTexture: textures.ring, emissiveColor: [255, 255, 255], emissiveStrength: n && state.ringLights ? 0.9 : 0.15, roughness: 0.8 },
+      rof: { colorTexture: textures.rof, emissiveTexture: textures.rof, emissiveColor: [255, 255, 255], emissiveStrength: n ? 0.85 : 0.2, roughness: 0.7 },
+      rofback: { roughness: 0.9 },
       screen: { colorTexture: textures.screen, emissiveTexture: textures.screen, emissiveColor: [255, 255, 255], emissiveStrength: n ? 1.4 : 0.8 },
     };
   }
 
   const textures = {};
+  const images = { faces: {} };
+  const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   function render() {
     const m = mats();
     const put = (name, builder, attrs = {}) => {
@@ -426,17 +528,26 @@ export function createArena({ frame, footprintLonLat, layer, Graphic }) {
     put("screen", cache.screen ??= buildScreen());
     put("facade", cache.facade ??= buildFacade());
     put("roof", cache.roof ??= buildRoof());
+    if (textures.rof) put("ringOfFame", cache.rof ??= buildRingOfFame());
     g.facade.visible = state.facade;
     g.roof.visible = state.roof !== "off";
   }
   const cache = {};
 
   async function init() {
+    const wait = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
     if (document.fonts?.load) {
-      try { await Promise.race([document.fonts.load("700 40px Oswald"), new Promise((r) => setTimeout(r, 2500))]); } catch { /* font is optional */ }
+      try { await wait(Promise.all([document.fonts.load('700 40px "Barlow Condensed"'), document.fonts.load('600 40px "Barlow Condensed"')]), 2500); } catch { /* font is optional */ }
     }
+    const base = new URL("../assets/", import.meta.url).href;
+    const jobs = [loadImg(base + "brand/byon-wgp-logo-ring.webp").then((im) => { images.ringLogo = im; }),
+      loadImg(base + "brand/byon-wgp-logo.jpg").then((im) => { images.fullLogo = im; })];
+    const list = roster ? roster.ringOfFameOrder.map((id) => roster.fighters.find((f) => f.id === id)) : [];
+    for (const f of list) jobs.push(loadImg(new URL("../" + f.photo, import.meta.url).href).then((im) => { images.faces[f.id] = im; }));
+    await wait(Promise.all(jobs), 6000);
     textures.ring = ringTexture();
     textures.screen = screenTexture();
+    if (list.length) textures.rof = ringOfFameTexture(list, roster.countries);
     defineSections();
     render();
     renderSections();

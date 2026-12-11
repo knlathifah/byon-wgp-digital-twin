@@ -1,7 +1,7 @@
 {
  "meta": {
-  "updated": "2026-12-01",
-  "note": "Daftar resmi 16 kontender diumumkan pada Press Conference 1 (7 Nov 2026) beserta live drawing bagan. Keterangan tiap petarung hanya memuat fakta yang dilaporkan media; rekor lengkap tidak dicantumkan bila tidak ada sumber yang dapat diverifikasi."
+  "updated": "2026-12-11",
+  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Portraits are cropped from the event's Ring of Fame banner photos, in banner order."
  },
  "countries": {
   "INA": {
@@ -20,7 +20,7 @@
    ]
   },
   "FRA": {
-   "name": "Prancis",
+   "name": "France",
    "colors": [
     "#002395",
     "#ffffff",
@@ -28,7 +28,7 @@
    ]
   },
   "IRL": {
-   "name": "Irlandia",
+   "name": "Ireland",
    "colors": [
     "#169b62",
     "#ffffff",
@@ -36,7 +36,7 @@
    ]
   },
   "TUR": {
-   "name": "Turki",
+   "name": "Türkiye",
    "colors": [
     "#e30a17",
     "#ffffff"
@@ -132,16 +132,23 @@
    "division": "61",
    "tag": "BYON Kickstriking Asia Champion",
    "facts": [
-    "Pemegang sabuk BYON Kickstriking Asia 61 kg.",
-    "Petarung pertama yang mengamankan tiket Grand Prix, lewat kemenangan atas Ronal Siahaan di BYON Combat Showbiz 7, Kuala Lumpur (April 2026).",
-    "Juara IFMA Youth World Championship dan disebut sebagai main eventer termuda dalam sejarah BYON.",
-    "Belum pernah kalah di BYON."
+    "Holds the BYON Kickstriking Asia 61 kg belt.",
+    "First fighter to book a Grand Prix spot, beating Ronal Siahaan at BYON Combat Showbiz 7 in Kuala Lumpur (April 2026).",
+    "IFMA Youth World Champion, billed as the youngest main-eventer in BYON history.",
+    "Unbeaten in BYON."
    ],
    "style": {
     "aggression": 0.72,
     "kicks": 0.55,
     "pace": 0.75
-   }
+   },
+   "look": {
+    "skin": "#dba987",
+    "hair": "#15110f",
+    "hairStyle": "curly"
+   },
+   "photo": "assets/fighters/putra-abdullah.jpg",
+   "ringOfFame": 7
   },
   {
    "id": "nelson-julianto",
@@ -149,16 +156,23 @@
    "nickname": "Nyong Nelson",
    "country": "INA",
    "division": "61",
-   "tag": "Tak terkalahkan di BYON",
+   "tag": "Unbeaten in BYON",
    "facts": [
-    "Lolos ke Grand Prix lewat kemenangan di BYON Combat Showbiz 8 (29 Agustus 2026).",
-    "Belum pernah kalah di BYON; duel perempat final melawan Putra Abdullah dijuluki media sebagai \"final dini\"."
+    "Qualified with a win at BYON Combat Showbiz 8 (29 August 2026).",
+    "Unbeaten in BYON; local media called his quarter-final with Putra Abdullah an \"early final\"."
    ],
    "style": {
     "aggression": 0.7,
     "kicks": 0.45,
     "pace": 0.72
-   }
+   },
+   "look": {
+    "skin": "#7a4b32",
+    "hair": "#0f0d0c",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/nelson-julianto.jpg",
+   "ringOfFame": 5
   },
   {
    "id": "umar-al-matin",
@@ -168,14 +182,21 @@
    "division": "61",
    "tag": "Golden ticket via BYON Madness 5",
    "facts": [
-    "Tercatat di BYON juga dengan nama Umarusman.",
-    "Kalah dari Aaron Clarke di Showbiz 8, lalu merebut tiket Grand Prix di BYON Madness 5 (Oktober 2026), sehingga rematch dengan Clarke masih mungkin terjadi."
+    "Also listed in BYON as Umarusman.",
+    "Lost to Aaron Clarke at Showbiz 8, then earned his Grand Prix ticket at BYON Madness 5 (October 2026), so a rematch with Clarke is possible."
    ],
    "style": {
     "aggression": 0.66,
     "kicks": 0.5,
     "pace": 0.68
-   }
+   },
+   "look": {
+    "skin": "#b47a52",
+    "hair": "#d9c48f",
+    "hairStyle": "curly"
+   },
+   "photo": "assets/fighters/umar-al-matin.jpg",
+   "ringOfFame": 3
   },
   {
    "id": "kkcal",
@@ -185,14 +206,21 @@
    "division": "61",
    "tag": "Golden ticket via BYON Madness 5",
    "facts": [
-    "Wakil Indonesia di kelas 61 kg bersama Nelson Julianto.",
-    "Mengamankan tempat di Grand Prix pada BYON Madness 5 (Oktober 2026)."
+    "Indonesia's other 61 kg entrant alongside Nelson Julianto.",
+    "Secured his Grand Prix place at BYON Madness 5 (October 2026)."
    ],
    "style": {
     "aggression": 0.62,
     "kicks": 0.5,
     "pace": 0.66
-   }
+   },
+   "look": {
+    "skin": "#b47c58",
+    "hair": "#141210",
+    "hairStyle": "swept"
+   },
+   "photo": "assets/fighters/kkcal.jpg",
+   "ringOfFame": 0
   },
   {
    "id": "remi-parra",
@@ -200,17 +228,26 @@
    "nickname": null,
    "country": "FRA",
    "division": "61",
-   "tag": "Wild card · Juara K-1 World Grand Prix 2025",
+   "tag": "Wild card · 2025 K-1 World Grand Prix champion",
    "facts": [
-    "Masuk sebagai wild card; juara K-1 World Grand Prix 2025 dengan tiga KO dalam satu malam.",
-    "Peringkat 1 dunia kelas 61 kg versi Beyond Kickboxing.",
-    "Rekor 30-3 dengan 17 KO dan lima gelar dunia (Beyond Kickboxing)."
+    "Enters as a wild card; won the 2025 K-1 World Grand Prix with three knockouts in one night.",
+    "Ranked No. 1 in the world at 61 kg by Beyond Kickboxing.",
+    "Record of 30-3 with 17 KOs and five world titles (Beyond Kickboxing)."
    ],
    "style": {
     "aggression": 0.8,
     "kicks": 0.6,
     "pace": 0.82
-   }
+   },
+   "look": {
+    "skin": "#e3b597",
+    "hair": "#141110",
+    "hairStyle": "short",
+    "beard": true,
+    "beardColor": "#121010"
+   },
+   "photo": "assets/fighters/remi-parra.jpg",
+   "ringOfFame": 6
   },
   {
    "id": "aaron-clarke",
@@ -220,14 +257,23 @@
    "division": "61",
    "tag": "Golden ticket via Showbiz 8",
    "facts": [
-    "Lolos setelah menang TKO ronde ketiga atas Umar Al-Matin (Umarusman) di BYON Combat Showbiz 8.",
-    "Bertemu wild card Rémi Parra di perempat final."
+    "Qualified with a third-round TKO of Umar Al-Matin (Umarusman) at BYON Combat Showbiz 8.",
+    "Meets wild card Rémi Parra in the quarter-final."
    ],
    "style": {
     "aggression": 0.7,
     "kicks": 0.5,
     "pace": 0.74
-   }
+   },
+   "look": {
+    "skin": "#efc4a8",
+    "hair": "#a8461f",
+    "hairStyle": "curly",
+    "beard": true,
+    "beardColor": "#a4441f"
+   },
+   "photo": "assets/fighters/aaron-clarke.jpg",
+   "ringOfFame": 4
   },
   {
    "id": "meven-jourdain",
@@ -235,16 +281,25 @@
    "nickname": null,
    "country": "FRA",
    "division": "61",
-   "tag": "Rekor tak terkalahkan",
+   "tag": "Unbeaten record",
    "facts": [
-    "Diumumkan resmi oleh BYON untuk Grand Prix dengan rekor tak terkalahkan.",
-    "Menghadapi Omer Cavgin di perempat final."
+    "Officially announced by BYON for the Grand Prix with an unbeaten record.",
+    "Faces Omer Cavgin in the quarter-final."
    ],
    "style": {
     "aggression": 0.6,
     "kicks": 0.62,
     "pace": 0.7
-   }
+   },
+   "look": {
+    "skin": "#e2b49a",
+    "hair": "#2a1d16",
+    "hairStyle": "swept",
+    "beard": true,
+    "beardColor": "#3a2a20"
+   },
+   "photo": "assets/fighters/meven-jourdain.jpg",
+   "ringOfFame": 1
   },
   {
    "id": "omer-cavgin",
@@ -254,13 +309,22 @@
    "division": "61",
    "tag": "Golden ticket via Showbiz 8",
    "facts": [
-    "Satu dari empat petarung yang meraih golden ticket di BYON Combat Showbiz 8 (29 Agustus 2026)."
+    "One of four fighters to win a golden ticket at BYON Combat Showbiz 8 (29 August 2026)."
    ],
    "style": {
     "aggression": 0.68,
     "kicks": 0.52,
     "pace": 0.7
-   }
+   },
+   "look": {
+    "skin": "#d2a07e",
+    "hair": "#2b1c14",
+    "hairStyle": "curly",
+    "beard": true,
+    "beardColor": "#24170f"
+   },
+   "photo": "assets/fighters/omer-cavgin.jpg",
+   "ringOfFame": 2
   },
   {
    "id": "ammarul-shafiq",
@@ -270,14 +334,21 @@
    "division": "67",
    "tag": "BYON Kickstriking Asia Champion 67 kg",
    "facts": [
-    "Merebut sabuk BYON Kickstriking Asia 67 kg dengan TKO lutut ke badan atas Jeka Saragih kurang dari satu menit di ronde pertama (Showbiz 8).",
-    "Sebelumnya juga mengalahkan Haris Sofyan, yang kini sama-sama berada di bagan 67 kg."
+    "Won the BYON Kickstriking Asia 67 kg belt with a first-round knee-to-the-body TKO of Jeka Saragih in under a minute (Showbiz 8).",
+    "Has also beaten Haris Sofyan, who is in the same 67 kg bracket."
    ],
    "style": {
     "aggression": 0.78,
     "kicks": 0.58,
     "pace": 0.76
-   }
+   },
+   "look": {
+    "skin": "#c48e66",
+    "hair": "#141110",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/ammarul-shafiq.jpg",
+   "ringOfFame": 8
   },
   {
    "id": "iman-rakib",
@@ -285,16 +356,23 @@
    "nickname": null,
    "country": "MAS",
    "division": "67",
-   "tag": "Peraih medali SEA Games",
+   "tag": "SEA Games medallist",
    "facts": [
-    "Peraih medali SEA Games di cabang taekwondo dan kickboxing.",
-    "Duel sesama Malaysia melawan Ammarul Shafiq di perempat final."
+    "SEA Games medallist in taekwondo and kickboxing.",
+    "All-Malaysian quarter-final against Ammarul Shafiq."
    ],
    "style": {
     "aggression": 0.6,
     "kicks": 0.72,
     "pace": 0.72
-   }
+   },
+   "look": {
+    "skin": "#bf8b63",
+    "hair": "#141110",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/iman-rakib.jpg",
+   "ringOfFame": 15
   },
   {
    "id": "aditya-armadani",
@@ -302,15 +380,22 @@
    "nickname": null,
    "country": "INA",
    "division": "67",
-   "tag": "Wakil Indonesia 67 kg",
+   "tag": "Indonesia's 67 kg entrant",
    "facts": [
-    "Bangkit dari knockdown ronde kedua melawan Ardiansyah di BYON Madness 5 dan menang setelah ronde tambahan."
+    "Came back from a second-round knockdown against Ardiansyah at BYON Madness 5 and won after an extra round."
    ],
    "style": {
     "aggression": 0.66,
     "kicks": 0.5,
     "pace": 0.66
-   }
+   },
+   "look": {
+    "skin": "#9c6646",
+    "hair": "#141110",
+    "hairStyle": "buzz"
+   },
+   "photo": "assets/fighters/aditya-armadani.jpg",
+   "ringOfFame": 13
   },
   {
    "id": "haris-sofyan",
@@ -318,16 +403,23 @@
    "nickname": null,
    "country": "INA",
    "division": "67",
-   "tag": "Wakil Indonesia 67 kg",
+   "tag": "Indonesia's 67 kg entrant",
    "facts": [
-    "Wakil Indonesia di kelas 67 kg bersama Aditya Armadani.",
-    "Sempat kalah dari Ammarul Shafiq, lalu menghadapi Bashir Mazreavi di BYON Madness 4 (Juni 2026) demi peluang tiket Grand Prix."
+    "Indonesia's 67 kg entrant alongside Aditya Armadani.",
+    "Lost to Ammarul Shafiq, then fought Bashir Mazreavi at BYON Madness 4 (June 2026) for a shot at a Grand Prix ticket."
    ],
    "style": {
     "aggression": 0.64,
     "kicks": 0.5,
     "pace": 0.68
-   }
+   },
+   "look": {
+    "skin": "#b07a54",
+    "hair": "#141110",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/haris-sofyan.jpg",
+   "ringOfFame": 10
   },
   {
    "id": "sajad-sattari",
@@ -337,15 +429,24 @@
    "division": "67",
    "tag": "Wild card · WBC Muay Thai Diamond",
    "facts": [
-    "Masuk sebagai wild card kelas 67 kg.",
-    "Petarung Iran pertama yang menjadi juara di Stadion Rajadamnern, Bangkok.",
-    "Meraih sabuk WBC Muay Thai Diamond kelas welter pada Januari 2026."
+    "Enters as the 67 kg wild card.",
+    "First Iranian to win a title at Rajadamnern Stadium, Bangkok.",
+    "Won the WBC Muay Thai Diamond welterweight belt in January 2026."
    ],
    "style": {
     "aggression": 0.74,
     "kicks": 0.7,
     "pace": 0.74
-   }
+   },
+   "look": {
+    "skin": "#d5a17e",
+    "hair": "#141110",
+    "hairStyle": "short",
+    "beard": true,
+    "beardColor": "#1b1410"
+   },
+   "photo": "assets/fighters/sajad-sattari.jpg",
+   "ringOfFame": 9
   },
   {
    "id": "bashir-mazreavi",
@@ -353,16 +454,23 @@
    "nickname": null,
    "country": "IRI",
    "division": "67",
-   "tag": "Kontender 67 kg",
+   "tag": "67 kg contender",
    "facts": [
-    "Menghadapi Haris Sofyan di BYON Madness 4 (Juni 2026) dalam perebutan peluang tiket Grand Prix.",
-    "Duel sesama Iran melawan Sajad Sattari di perempat final."
+    "Fought Haris Sofyan at BYON Madness 4 (June 2026) for a shot at a Grand Prix ticket.",
+    "All-Iranian quarter-final against Sajad Sattari."
    ],
    "style": {
     "aggression": 0.66,
     "kicks": 0.55,
     "pace": 0.68
-   }
+   },
+   "look": {
+    "skin": "#cf9f7c",
+    "hair": "#141110",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/bashir-mazreavi.jpg",
+   "ringOfFame": 12
   },
   {
    "id": "amin-guliyev",
@@ -370,16 +478,23 @@
    "nickname": null,
    "country": "AZE",
    "division": "67",
-   "tag": "5x juara dunia WAKO",
+   "tag": "5x WAKO world champion",
    "facts": [
-    "Lima kali juara dunia WAKO.",
-    "Pernah mengalahkan Yusuf Polat; perempat final ini adalah rematch."
+    "Five-time WAKO world champion.",
+    "Has beaten Yusuf Polat before; this quarter-final is a rematch."
    ],
    "style": {
     "aggression": 0.64,
     "kicks": 0.74,
     "pace": 0.7
-   }
+   },
+   "look": {
+    "skin": "#d6a888",
+    "hair": "#1d1612",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/amin-guliyev.jpg",
+   "ringOfFame": 14
   },
   {
    "id": "yusuf-polat",
@@ -389,13 +504,38 @@
    "division": "67",
    "tag": "Rematch vs Guliyev",
    "facts": [
-    "Menghadapi Amin Guliyev dalam rematch di perempat final."
+    "Meets Amin Guliyev in a quarter-final rematch."
    ],
    "style": {
     "aggression": 0.68,
     "kicks": 0.58,
     "pace": 0.7
-   }
+   },
+   "look": {
+    "skin": "#d0a07e",
+    "hair": "#1a1411",
+    "hairStyle": "short"
+   },
+   "photo": "assets/fighters/yusuf-polat.jpg",
+   "ringOfFame": 11
   }
+ ],
+ "ringOfFameOrder": [
+  "kkcal",
+  "meven-jourdain",
+  "omer-cavgin",
+  "umar-al-matin",
+  "aaron-clarke",
+  "nelson-julianto",
+  "remi-parra",
+  "putra-abdullah",
+  "ammarul-shafiq",
+  "sajad-sattari",
+  "haris-sofyan",
+  "yusuf-polat",
+  "bashir-mazreavi",
+  "aditya-armadani",
+  "amin-guliyev",
+  "iman-rakib"
  ]
 }

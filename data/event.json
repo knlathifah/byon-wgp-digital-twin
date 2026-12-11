@@ -1,130 +1,52 @@
 {
   "name": "BYON World Grand Prix 2026",
-  "tagline": "Malam lahirnya dua juara dunia pertama dalam sejarah kickstriking",
+  "tagline": "The night the first two world champions in kickstriking history are crowned",
   "promoter": "BYON Combat",
   "date": "2026-12-12",
   "start": "2026-12-12T19:00:00+07:00",
-  "startLabel": "Sabtu, 12 Desember 2026 · 19.00 WIB (20.00 MYT)",
+  "startLabel": "Saturday, 12 December 2026 · 7:00 PM WIB (UTC+7)",
   "venue": {
     "name": "Indonesia Arena",
-    "complex": "Kompleks Gelora Bung Karno, Senayan, Jakarta",
+    "complex": "Gelora Bung Karno Sports Complex, Senayan, Jakarta",
     "capacity": 16500,
-    "opened": "7 Agustus 2023",
-    "operator": "Pusat Pengelolaan Komplek Gelora Bung Karno (PPKGBK)",
-    "notable": "Tuan rumah FIBA Basketball World Cup 2023"
+    "opened": "7 August 2023",
+    "operator": "Gelora Bung Karno Complex Management Centre (PPKGBK)",
+    "notable": "Host venue of the FIBA Basketball World Cup 2023"
   },
   "format": [
-    {
-      "k": "Petarung",
-      "v": "16 petarung dari 7 negara"
-    },
-    {
-      "k": "Kelas",
-      "v": "Lightweight 61 kg · Welterweight 67 kg"
-    },
-    {
-      "k": "Format",
-      "v": "Turnamen 8 orang per kelas, sistem gugur"
-    },
-    {
-      "k": "Jalan juara",
-      "v": "3 kemenangan dalam satu malam: perempat final, semifinal, final"
-    },
-    {
-      "k": "Jumlah laga",
-      "v": "14 laga, 7 di main card PPV"
-    },
-    {
-      "k": "Siaran",
-      "v": "Eksklusif di Vidio (pay-per-view)"
-    },
-    {
-      "k": "Tiket",
-      "v": "byontix.com"
-    }
+    { "k": "Fighters", "v": "16 fighters from 7 countries" },
+    { "k": "Weight classes", "v": "Lightweight 61 kg · Welterweight 67 kg" },
+    { "k": "Format", "v": "8-man single-elimination tournament per class" },
+    { "k": "Road to the belt", "v": "3 wins in one night: quarter-final, semi-final, final" },
+    { "k": "Bouts", "v": "14 bouts, 7 on the PPV main card" },
+    { "k": "Broadcast", "v": "Exclusive on Vidio (pay-per-view)" },
+    { "k": "Tickets", "v": "byontix.com" }
   ],
   "timeline": [
-    {
-      "date": "25 Apr 2026",
-      "what": "BYON Combat Showbiz 7, Kuala Lumpur",
-      "note": "Putra Abdullah jadi petarung pertama yang lolos ke Grand Prix"
-    },
-    {
-      "date": "29 Agu 2026",
-      "what": "BYON Combat Showbiz 8, Tennis Indoor Senayan",
-      "note": "Golden ticket: Ammarul Shafiq, Nelson Julianto, Aaron Clarke, Omer Cavgin"
-    },
-    {
-      "date": "Okt 2026",
-      "what": "BYON Madness 5",
-      "note": "Umar Al-Matin dan Kkcal mengamankan tiket Grand Prix"
-    },
-    {
-      "date": "7 Nov 2026",
-      "what": "Press Conference 1",
-      "note": "16 kontender diperkenalkan + live drawing bagan"
-    },
-    {
-      "date": "11 Des 2026",
-      "what": "Press Conference 2 & weigh-in",
-      "note": "Indonesia Arena"
-    },
-    {
-      "date": "12 Des 2026",
-      "what": "Fight night",
-      "note": "Perempat final → semifinal → final, dua sabuk dunia"
-    }
+    { "date": "25 Apr 2026", "what": "BYON Combat Showbiz 7, Kuala Lumpur", "note": "Putra Abdullah becomes the first fighter to qualify" },
+    { "date": "29 Aug 2026", "what": "BYON Combat Showbiz 8, Tennis Indoor Senayan", "note": "Golden tickets: Ammarul Shafiq, Nelson Julianto, Aaron Clarke, Omer Cavgin" },
+    { "date": "Oct 2026", "what": "BYON Madness 5", "note": "Umar Al-Matin and Kkcal secure Grand Prix tickets" },
+    { "date": "7 Nov 2026", "what": "Press Conference 1", "note": "16 contenders unveiled + live bracket draw" },
+    { "date": "11 Dec 2026", "what": "Press Conference 2 & weigh-in", "note": "Indonesia Arena" },
+    { "date": "12 Dec 2026", "what": "Fight night", "note": "Quarter-finals → semi-finals → finals, two world belts" }
   ],
   "promoterFacts": [
-    "BYON Combat telah menggelar 14 fight night dan tiga kali memecahkan rekor pay-per-view Asia (RRI, Agustus 2026).",
-    "BYON Combat Showbiz 7 di World Trade Centre Kuala Lumpur menjual habis sedikitnya 3.000 tiket (ANTARA, April 2026).",
-    "Presiden BYON Combat, Yoshua \"Cellos\" Marcellos, menargetkan BYON sebagai pusat olahraga kombat di Asia.",
-    "Menpora hadir dan mengapresiasi BYON Combat Showbiz sebagai kontributor pembinaan tinju dan kickboxing (Kemenpora, 2024)."
+    "BYON Combat has staged 14 fight nights and broken Asia's pay-per-view record three times (RRI, August 2026).",
+    "BYON Combat Showbiz 7 at the World Trade Centre Kuala Lumpur sold out at least 3,000 tickets (ANTARA, April 2026).",
+    "BYON Combat president Yoshua \"Cellos\" Marcellos aims to make BYON the hub of combat sports in Asia.",
+    "Indonesia's Minister of Youth and Sports attended BYON Combat Showbiz and praised it for developing boxing and kickboxing (Kemenpora, 2024)."
   ],
   "sources": [
-    {
-      "title": "Liputan6 — BYON World Grand Prix 2026 siap cetak sejarah",
-      "url": "https://sport.liputan6.com/sport/read/8331694/byon-world-grand-prix-2026-siap-cetak-sejarah-16-petarung-dunia-rebut-dua-gelar-juara-di-indonesia-arena"
-    },
-    {
-      "title": "Liputan6 — Jadwal BYON World Grand Prix 12 Desember 2026",
-      "url": "https://www.liputan6.com/on-off/read/8338460/jadwal-byon-world-grand-prix-12-desember-2026-16-petarung-dua-sabuk-dunia-satu-malam-di-vidio"
-    },
-    {
-      "title": "ANTARA — 16 petarung bersaing raih juara dunia kickstriking",
-      "url": "https://m.antaranews.com/amp/berita/5840099/16-petarung-bersaing-raih-juara-dunia-kickstriking-indonesia"
-    },
-    {
-      "title": "Beyond Kickboxing — Byon Combat sets Dec. 12 Grand Prix",
-      "url": "https://beyondkick.com/news/byon-combat-sets-december-12-grand-prix/"
-    },
-    {
-      "title": "Bola.com — 16 kontender BYON World Grand Prix 2026",
-      "url": "https://www.bola.com/ragam/read/8331744/16-kontender-terbaik-nasional-dan-internasional-siap-getarkan-indonesia-arena-lewat-byon-world-grand-prix-2026"
-    },
-    {
-      "title": "Bola.net — Putra Abdullah vs Nyong Nelson",
-      "url": "https://www.bola.net/olahraga_lain_lain/putra-abdullah-vs-nyong-nelson-byon-world-grand-prix-dua-tak-terkalahkan-satu-tiket-final-di--f4ea6f.html"
-    },
-    {
-      "title": "RRI — BYON Combat expands global reach with Showbiz 8",
-      "url": "https://rri.co.id/en/sport/2687587/byon-combat-expands-global-reach-with-showbiz-8-in-jakarta"
-    },
-    {
-      "title": "ANTARA — Daftar pemenang Byon Combat (Showbiz 8)",
-      "url": "https://sulteng.antaranews.com/berita/391388/daftar-pemenang-byon-combat-dari-ammarul-sampai-wong-jhonson"
-    },
-    {
-      "title": "BYONTIX — BYON World Grandprix 2026",
-      "url": "https://byontix.com/events/byon-world-grandprix-2026"
-    },
-    {
-      "title": "Wikipedia — Indonesia Arena",
-      "url": "https://en.wikipedia.org/wiki/Indonesia_Arena"
-    },
-    {
-      "title": "OpenStreetMap — Indonesia Arena (way 29203124)",
-      "url": "https://www.openstreetmap.org/way/29203124"
-    }
+    { "title": "Liputan6 — BYON World Grand Prix 2026 set to make history", "url": "https://sport.liputan6.com/sport/read/8331694/byon-world-grand-prix-2026-siap-cetak-sejarah-16-petarung-dunia-rebut-dua-gelar-juara-di-indonesia-arena" },
+    { "title": "Liputan6 — BYON World Grand Prix schedule, 12 December 2026", "url": "https://www.liputan6.com/on-off/read/8338460/jadwal-byon-world-grand-prix-12-desember-2026-16-petarung-dua-sabuk-dunia-satu-malam-di-vidio" },
+    { "title": "ANTARA — 16 fighters compete for the kickstriking world title", "url": "https://m.antaranews.com/amp/berita/5840099/16-petarung-bersaing-raih-juara-dunia-kickstriking-indonesia" },
+    { "title": "Beyond Kickboxing — Byon Combat sets Dec. 12 Grand Prix", "url": "https://beyondkick.com/news/byon-combat-sets-december-12-grand-prix/" },
+    { "title": "Bola.com — The 16 contenders of BYON World Grand Prix 2026", "url": "https://www.bola.com/ragam/read/8331744/16-kontender-terbaik-nasional-dan-internasional-siap-getarkan-indonesia-arena-lewat-byon-world-grand-prix-2026" },
+    { "title": "Bola.net — Putra Abdullah vs Nyong Nelson", "url": "https://www.bola.net/olahraga_lain_lain/putra-abdullah-vs-nyong-nelson-byon-world-grand-prix-dua-tak-terkalahkan-satu-tiket-final-di--f4ea6f.html" },
+    { "title": "RRI — BYON Combat expands global reach with Showbiz 8", "url": "https://rri.co.id/en/sport/2687587/byon-combat-expands-global-reach-with-showbiz-8-in-jakarta" },
+    { "title": "ANTARA — BYON Combat Showbiz 8 winners", "url": "https://sulteng.antaranews.com/berita/391388/daftar-pemenang-byon-combat-dari-ammarul-sampai-wong-jhonson" },
+    { "title": "BYONTIX — BYON World Grandprix 2026", "url": "https://byontix.com/events/byon-world-grandprix-2026" },
+    { "title": "Wikipedia — Indonesia Arena", "url": "https://en.wikipedia.org/wiki/Indonesia_Arena" },
+    { "title": "OpenStreetMap — Indonesia Arena (way 29203124)", "url": "https://www.openstreetmap.org/way/29203124" }
   ]
 }

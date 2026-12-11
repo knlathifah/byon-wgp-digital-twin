@@ -1,51 +1,81 @@
 # BYON World Grand Prix 2026 — Venue Digital Twin
 
-Digital twin 3D **Indonesia Arena (GBK Senayan, Jakarta)** 
-**BYON World Grand Prix 2026 — Sabtu, 12 Desember 2026**, dibangun dengan
-**ArcGIS Maps SDK for JavaScript 5.2**. 
+A 3D digital twin of **Indonesia Arena (GBK Senayan, Jakarta)** set up for
+**BYON World Grand Prix 2026, Saturday 12 December 2026, 7 PM WIB**, built with
+**ArcGIS Maps SDK for JavaScript 5.2**. No build step and no API key: GitHub Pages serves it as is.
 
+**Live:** https://knlathifah.github.io/byon-wgp-digital-twin/
 
-## Fitur
+Created by **Khadijah Nurul Lathifah**, GIS Analyst.
 
-| Fitur | Isi |
-| --- | --- |
-| **Venue** | Fasad mengikuti footprint Indonesia Arena di OpenStreetMap (±148 × 118 m), atap kubah, 44 section tribun bertingkat, 5 blok ringside, ring 7,3 m, truss lampu, layar tengah, lorong walkout, meja juri, platform kamera |
-| **9 tampilan** | Kawasan GBK, eksterior, potongan x-ray, denah atas, tribun atas, ringside, kamera broadcast, lorong walkout, akses transit |
-| **Event** | Tanggal, hitung mundur, format turnamen, fakta venue, jalan menuju Grand Prix, angka BYON, sumber |
-| **Bracket** | Perempat final 61 kg & 67 kg hasil live drawing 7 Nov 2026, slot semifinal & final |
-| **16 petarung** | Profil, negara, kelas, fakta terverifikasi media, lawan perempat final, tombol *Walkout 3D* |
-| **Kursi** | Pilih section → *Duduk di sini*; jarak, tinggi mata, sudut pandang, skor pandang, Line of Sight ke ring; warnai tribun per zona / penonton / skor pandang |
-| **Simulasi laga** | 8 laga perempat final, 6 kamera (broadcast, ringside, atas, sudut merah/biru, bebas), statistik live (kecepatan, jarak tempuh, serangan, kontrol tengah ring), jejak gerak |
-| **Analisis** | Ukur jarak 3D, ukur luas, garis pandang, viewshed, slice; tabel akses transit (MRT, KRL, TransJakarta) |
-| **Waktu & cuaca** | Matahari per jam, preset malam laga, cuaca live Jakarta + prakiraan 12 Des dari Open-Meteo; pencahayaan arena otomatis saat kamera di dalam |
-| **Visi** | Gagasan stadion combat sports nasional dan bagaimana digital twin membantu keputusannya |
+## What's inside
 
-## Jalankan lokal
+| | |
+|---|---|
+| **Venue in context** | Indonesia Arena on Esri World Imagery and World Elevation, with OpenStreetMap 3D Buildings around it. The OSM block of the arena is filtered out and replaced by a procedural model on the real OSM footprint. |
+| **Arena model** | Facade, domed roof, 44 stepped seating sections, ringside blocks, a 7.3 m ring with the event logo, lighting truss, centre-hung screen and walkout runway. Day/night lighting; house lights switch on when you step inside. |
+| **Ring of Fame** | The 16 contenders on the banner outside the arena, in the banner's exact order, in 3D and as a strip in the Fighters tab. |
+| **Views** | GBK Senayan, the arena, Ring of Fame, cutaway, plan, upper bowl, ringside, broadcast camera, walkout tunnel, transit access. |
+| **Seats** | View from any section with distance, eye height, viewing angle, a view score, a line-of-sight test to the ring, and an estimated exit time. Colour the stands by zone, crowd, view score or exit time. |
+| **Fight** | A playable bout for every quarter-final: you vs AI, or AI vs AI. Jab, cross, hook, uppercut, high kick, low kick, knee, block and slip, with stamina, counters, knockdowns, KO/TKO and 10-point-must scorecards. Live analytics: accuracy, power strikes, damage, ring-centre control, pressure, distance moved. |
+| **Analysis** | 3D distance, area, line of sight, viewshed and slice; transit access table; live Jakarta weather and the fight-night forecast (Open-Meteo). Rain and fog are drawn outside only. |
+| **Vision** | The case for a purpose-built combat sports arena, and how ArcGIS supports each decision. |
+
+## Why this fits how ArcGIS is used for venues
+
+Esri positions venue digital twins around guest experience, safety and operations, and planning:
+interactive 3D venue maps, testing event layouts and traffic flows, real-time operations dashboards,
+and the Special Event Operations solution with ArcGIS Indoors for floor-aware event planning.
+This mockup demonstrates the guest-experience layer (view from your seat), a safety layer
+(exit time per section against an 8-minute benchmark), a planning layer (transit access, site
+comparison for a dedicated arena) and real-time potential (fight analytics that would come from
+tracking via ArcGIS Velocity).
+
+## Run locally
 
 ```bash
-cd byon-wgp-digital-twin
-python3 -m http.server 8080
-# buka http://localhost:8080
+python3 -m http.server 8000
+# open http://localhost:8000
 ```
 
-Harus lewat server HTTP (bukan `file://`) karena data dimuat dengan `fetch()`.
+## Publish with GitHub Pages
 
-## Yang diukur vs yang dimodelkan
+Settings → Pages → Build and deployment → Source: **Deploy from a branch** → `main` / `(root)`.
 
-- **Dari data:** lokasi & footprint Indonesia Arena, posisi stasiun/halte & landmark (OpenStreetMap), elevasi (Esri World Elevation), citra (Esri World Imagery), gedung sekitar (OpenStreetMap 3D Buildings), cuaca (Open-Meteo), data event dari media.
-- **Dimodelkan:** tinggi bangunan, atap, mangkuk tribun, nomor section, layout ringside, ukuran ring, rig, posisi kursi. Ini *vantage point* yang masuk akal, **bukan denah tiket resmi**.
-- **Simulasi laga:** model gerak ilustratif yang di-seed dari nama petarung; **bukan data tracking dan tidak memprediksi pemenang**. Pada venue sungguhan, posisi petarung dari tracking optik/wearable dapat dialirkan lewat ArcGIS Velocity.
+## Structure
 
-### Skor pandang
+```
+index.html            UI: intro, views rail, tabbed dock, fight overlay, time bar, "How it was built"
+css/style.css         Fight-night theme (Barlow Condensed + Plus Jakarta Sans)
+js/config.js          SDK version, credit, arena coordinates, fight-night time
+js/main.js            Scene, layers, views, seats, exit times, analysis, weather, panels, fight UI
+js/arena.js           Procedural Indonesia Arena, ring and screen textures, Ring of Fame banner, egress model
+js/fight.js           Jointed fighters (two-bone IK), combat model, AI, cameras, walkouts
+js/geo.js             Local arena frame + mesh builder
+data/event.json       Event facts + sources
+data/fighters.json    16 fighters, countries, bracket, style profiles, looks, Ring of Fame order
+data/context.json     OSM footprints, transit stops, GBK landmarks
+assets/brand/         Event logo (ring version with the flag ring removed)
+assets/fighters/      Portraits cropped from the Ring of Fame banner
+```
 
-Untuk tiap baris kursi: `D` = jarak pandang mata ke tengah ring, `a` = sudut ke kanvas.
-`skor = 100 × (0,75 × clamp(1 − (D − 8)/72) + 0,25 × sA)`, dengan `sA = 1` untuk 8°–30°, turun ke 0,6 di 0° dan ke 0,5 di 45° atau lebih.
+## Measured vs modelled
 
-## Catatan
+- **Measured:** arena footprint, transit stops and landmarks (OpenStreetMap); terrain (World Elevation); imagery.
+- **Modelled:** building height, roof, seating bowl, section numbers, exits and gates, ring and rig placement, the Ring of Fame banner position.
+- **Game, not prediction:** the fight engine uses each fighter's style profile (aggression, kicking, pace). It does not use real fight data or predict results.
 
-- ArcGIS Maps SDK for JavaScript **5.2** dimuat sebagai ES module dari `js.arcgis.com`. Esri merekomendasikan build npm untuk produksi; untuk demo/mockup statis cara CDN ini cukup. Versi dapat diganti di `js/config.js` dan `index.html` (stylesheet tema).
-- Butuh browser dengan WebGL2. Tidak memerlukan API key karena semua layanan yang dipakai publik.
+### View score
+For each row: sight distance to the centre of the ring and the angle down to the canvas.
+Score = 75% distance (full at ≤ 8 m, zero at ≥ 80 m) + 25% angle (ideal 8–30°).
 
-## Sumber data event
+### Exit time
+Seats ÷ (exit width × flow rate) + walking time to the nearest gate. Flow rates follow stadium
+safety-planning practice (about 79 people per metre of width per minute on stairs, 109 on the level).
+Compared against an 8-minute planning benchmark.
 
-Lihat tab **Event → Sumber data event** di aplikasi atau `data/event.json`. Rangkuman: Liputan6, ANTARA, Bola.com, Bola.net, Beyond Kickboxing, RRI, BYONTIX, Wikipedia, OpenStreetMap.
+## Credits
+
+Concept inspired by the *Sports Venue Digital Twin — Empower Field at Mile High* demo by b-connolly.
+No code from that project is used. Fighter portraits and the event logo come from BYON World Grand Prix
+promotional material. See `NOTICE` for data attributions.
