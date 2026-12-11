@@ -1,12 +1,10 @@
 # BYON World Grand Prix 2026 — Venue Digital Twin
 
 A 3D digital twin of **Indonesia Arena (GBK Senayan, Jakarta)** set up for
-**BYON World Grand Prix 2026, Saturday 12 December 2026, 7 PM WIB**, built with
-**ArcGIS Maps SDK for JavaScript 5.2**. No build step and no API key: GitHub Pages serves it as is.
+**BYON World Grand Prix 2026, Saturday 12 December 2026**, built with
+**ArcGIS Maps SDK for JavaScript 5.2**.
 
 **Live:** https://knlathifah.github.io/byon-wgp-digital-twin/
-
-Created by **Khadijah Nurul Lathifah**, powered by Esri.
 
 ## What's inside
 
@@ -73,9 +71,3 @@ Score = 75% distance (full at ≤ 8 m, zero at ≥ 80 m) + 25% angle (ideal 8–
 Seats ÷ (exit width × flow rate) + walking time to the nearest gate. Flow rates follow stadium
 safety-planning practice (about 79 people per metre of width per minute on stairs, 109 on the level).
 Compared against an 8-minute planning benchmark.
-
-## Credits
-
-Concept inspired by the *Sports Venue Digital Twin — Empower Field at Mile High* demo by b-connolly.
-No code from that project is used. Fighter portraits and the event logo come from BYON World Grand Prix
-promotional material. See `NOTICE` for data attributions.
