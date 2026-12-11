@@ -381,7 +381,7 @@ renderBracket();
   };
   const half = order.length / 2;
   $("#fwall").innerHTML = order.slice(0, half).map((id) => tile(FIGHTERS[id])).join("")
-    + `<button type="button" class="fwall-logo" data-view="wall" title="See the Fighter Wall in 3D"><img src="./assets/brand/byon-wgp-logo-ring.webp" alt="BYON World Grand Prix" /></button>`
+    + `<button type="button" class="fwall-logo" data-view="wall" title="See the Fighter Wall in 3D"><img src="./assets/brand/byon-wgp-logo-full-720.webp" alt="BYON World Grand Prix" /></button>`
     + order.slice(half).map((id) => tile(FIGHTERS[id])).join("");
   $("#fwall").addEventListener("click", (e) => {
     const f = e.target.closest("[data-fighter]"); if (f) { showFighter(f.dataset.fighter); return; }

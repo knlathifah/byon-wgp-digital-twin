@@ -7,8 +7,15 @@ Third-party material
 BYON World Grand Prix branding and fighter portraits
   The event logo (assets/brand) and the fighter portraits (assets/fighters) are
   taken from BYON World Grand Prix promotional material (the Fighter Wall
-  banner at Indonesia Arena). They remain the property of their owners. On the
-  ring canvas the logo is shown without its ring of national flags.
+  banner at Indonesia Arena). They remain the property of their owners. The
+  logo was rebuilt for this site: the globe and lettering come from the
+  original artwork, and the ring of national flags was redrawn as a precise
+  circle with accurate flag artwork (see below), evenly spaced and clear of
+  the lettering. On the ring canvas the logo is shown without the flags.
+
+flag-icons (flag artwork in the logo's flag ring)
+  © Panayiotis Lipiridis and contributors, MIT License.
+  https://github.com/lipis/flag-icons
 
 OpenStreetMap
   Arena footprint (way 29203124), podium footprint, transit stops/stations and

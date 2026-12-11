@@ -541,7 +541,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     }
     const base = new URL("../assets/", import.meta.url).href;
     const jobs = [loadImg(base + "brand/byon-wgp-logo-ring.webp").then((im) => { images.ringLogo = im; }),
-      loadImg(base + "brand/byon-wgp-logo.jpg").then((im) => { images.fullLogo = im; })];
+      loadImg(base + "brand/byon-wgp-logo-full-720.webp").then((im) => { images.fullLogo = im; })];
     const list = roster ? roster.fighterWallOrder.map((id) => roster.fighters.find((f) => f.id === id)) : [];
     for (const f of list) jobs.push(loadImg(new URL("../" + f.photo, import.meta.url).href).then((im) => { images.faces[f.id] = im; }));
     await wait(Promise.all(jobs), 6000);
