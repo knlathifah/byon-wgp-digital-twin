@@ -306,7 +306,11 @@ $$("input[name=seatMode]").forEach((r) => r.addEventListener("change", (e) => {
 /* ------------------------------------------------------------------ */
 function openTab(id, { reveal = true } = {}) {
   $$(".tabs [role=tab]").forEach((t) => { const on = t.dataset.tab === id; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
-  $$(".dock .pane").forEach((p) => { p.hidden = p.id !== `pane-${id}`; });
+  $$(".dock .pane").forEach((p) => {
+    const show = p.id === `pane-${id}`;
+    if (show && p.hidden) { p.classList.remove("pane-in"); void p.offsetWidth; p.classList.add("pane-in"); }   // replay the entrance
+    p.hidden = !show;
+  });
   if (reveal) document.body.classList.add("dock-open");
 }
 $(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) openTab(t.dataset.tab); });
@@ -322,9 +326,14 @@ function countdown() {
   const ms = new Date(FIGHT_NIGHT) - new Date();
   if (ms <= 0) { $("#countdown").innerHTML = "<b>Fight night is on (or over)</b>"; return; }
   const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.floor((ms % 36e5) / 6e4);
-  $("#countdown").innerHTML = `<span><b>${d}</b> days</span><span><b>${h}</b> hours</span><span><b>${m}</b> minutes</span>`;
+  const el = $("#countdown");
+  if (el.children.length !== 3) el.innerHTML = `<span><b></b> days</span><span><b></b> hours</span><span><b></b> minutes</span>`;
+  [d, h, m].forEach((v, i) => {
+    const b = el.children[i].firstElementChild;
+    if (b.textContent !== String(v)) { b.textContent = v; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); }
+  });
 }
-countdown(); setInterval(countdown, 30000);
+countdown(); setInterval(countdown, 15000);
 $("#evDate").textContent = EVENT.startLabel;
 $("#evVenue").textContent = `${EVENT.venue.name} · ${EVENT.venue.complex}`;
 $("#evFormat").innerHTML = EVENT.format.map((f) => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join("");
@@ -510,10 +519,13 @@ fight.onUpdate((s) => {
   for (const side of ["red", "blue"]) {
     const f = s[side], P = side === "red" ? "#gRed" : "#gBlue";
     const hp = $(`${P}Hp`); hp.style.width = `${f.hp}%`; hp.classList.toggle("low", f.hp < 30);
+    $(`${P}Lag`).style.width = `${f.hp}%`;                                   // white trail shows the damage just taken
+    hp.closest(".gside").classList.toggle("lowhp", f.hp < 30);
     $(`${P}St`).style.width = `${f.st}%`;
   }
   $("#gRound").textContent = s.phase === "break" ? (s.judgement && s.round === s.rounds - 1 ? "Judgement Round next" : `End of round ${s.round}`) : s.phase === "over" ? "Final" : s.judgement ? "Judgement Round" : `Round ${s.round} of ${s.rounds}`;
   $("#gClock").textContent = s.phase === "break" ? clock(s.breakLeft) : clock(s.left);
+  $("#gClock").classList.toggle("urgent", s.phase === "fight" && s.left <= 10);
   $("#gScore").textContent = s.cards.length ? s.cards.map((c) => `${c[0]}-${c[1]}`).join(" · ") : "";
   // analytics table, a few times a second
   const now = performance.now(); if (now - lastStatsAt < 250 && s.phase !== "over") return; lastStatsAt = now;
@@ -552,6 +564,10 @@ function tick(text, side) {
 }
 const nameOf = (side) => { const s = sides(); return shortName(s[side]); };
 fight.onEvent((ev) => {
+  if (["hit", "counter", "knockdown"].includes(ev.type)) {
+    const g = $(`.gside.${ev.type === "knockdown" ? ev.side : ev.side === "red" ? "blue" : "red"}`);
+    if (g) { g.classList.remove("hit"); void g.offsetWidth; g.classList.add("hit"); }
+  }
   if (ev.type === "intro") callout(`${nameOf("red")} vs ${nameOf("blue")}`, "small", 1500);
   else if (ev.type === "round") { callout(ev.judgement ? "Judgement Round" : `Round ${ev.round}`, "gold", 900); setTimeout(() => callout("Fight!", "", 700), 950); }
   else if (ev.type === "judgement") callout("Level on the cards: Judgement Round", "small", 1800);
