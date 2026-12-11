@@ -43,7 +43,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 ## Structure
 
 ```
-index.html            UI: intro, views rail, tabbed dock, fight overlay, time bar, "How it was built"
+index.html            UI: intro, views rail, tabbed dock, fight overlay, time bar
 css/style.css         Fight-night theme (Barlow Condensed + Plus Jakarta Sans)
 js/config.js          SDK version, credit, arena coordinates, fight-night time
 js/main.js            Scene, layers, views, seats, exit times, analysis, weather, panels, fight UI

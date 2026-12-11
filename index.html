@@ -301,24 +301,8 @@
 <!-- Credits -->
 <footer class="credit">
   <span>Created by <b class="credit-name"></b></span>
-  <span><a href="https://developers.arcgis.com/javascript/latest/" target="_blank" rel="noopener">Powered by Esri</a> · <button type="button" id="btnAbout" class="linkbtn">How it was built</button></span>
+  <span><a href="https://developers.arcgis.com/javascript/latest/" target="_blank" rel="noopener">Powered by Esri</a></span>
 </footer>
-
-<!-- How this was made -->
-<dialog id="about" class="about" aria-labelledby="aboutTitle">
-  <button type="button" id="aboutClose" class="icon close" aria-label="Close">×</button>
-  <h2 id="aboutTitle">How this digital twin was built</h2>
-  <p>Everything on screen is drawn live in the browser. There is no video and no pre-rendered model: the 3D scene streams in and is generated when the page opens.</p>
-  <ol class="how">
-    <li><b>The venue on the map.</b> Esri World Imagery, World Elevation and the OpenStreetMap 3D Buildings layer. The OSM block for Indonesia Arena is filtered out with a <code>SceneFilter</code> (disjoint) so the arena model replaces it.</li>
-    <li><b>A facade from the real footprint.</b> The walls follow the Indonesia Arena polygon in OpenStreetMap (way 29203124, about 148 × 118 m). The domed roof, building height and interior are modelled.</li>
-    <li><b>Procedural meshes.</b> 90 stepped seating blocks in the official ticket categories (VVIP Ringside to CAT 5), a 7.3 m ring with the event logo, a lighting truss, a centre-hung screen, the walkout runway and the Fighter Wall banner, all built with <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Emissive materials light up at night.</li>
-    <li><b>View score.</b> For each row: the sight distance to the centre of the ring and the angle down to the canvas. Score = 75% distance (full at ≤ 8 m, zero at ≥ 80 m) + 25% angle (ideal 8–30°).</li>
-    <li><b>Exit time.</b> Seats in each section ÷ (exit width × flow rate) plus walking time to the nearest gate. Flow rates follow stadium safety planning practice (about 79 people per metre per minute on stairs, 109 on the level); the 8-minute benchmark is the usual planning target. Exits and gates are modelled, not surveyed.</li>
-    <li><b>Playable fight.</b> Jointed fighters posed every frame with two-bone inverse kinematics on <code>MeshTransform</code>; strikes aimed at real target points (a knee reaches the body, a head kick the head) under the UCC Kickstriking rules, with stamina, guard, slips, kick catches, counters, knockdowns and 10-9 scorecards.</li>
-    <li><b>Analysis.</b> <code>DirectLineMeasurementAnalysis</code>, <code>AreaMeasurementAnalysis</code>, <code>LineOfSightAnalysis</code>, <code>ViewshedAnalysis</code> and <code>SliceAnalysis</code>; sun and weather through the SceneView <code>environment</code>, with Open-Meteo data for live conditions.</li>
-  </ol>
-</dialog>
 
 <noscript><p class="noscript">This digital twin needs JavaScript and WebGL2.</p></noscript>
 <script type="module" src="./js/main.js"></script>
