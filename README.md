@@ -64,7 +64,7 @@ assets/brand/         Event logo (ring version with the flag ring removed)
 - **Measured:** arena footprint, transit stops and landmarks (OpenStreetMap); terrain (World Elevation); imagery.
 - **From the organiser:** ticket categories and where they sit (official seat map).
 - **Modelled:** building height, roof, seating bowl, section numbers and boundaries, exits and gates, ring and rig placement, the Fighter Wall banner position.
-- **Game, not prediction:** the fight engine uses each fighter's style profile (aggression, kicking, pace). It does not use real fight data or predict results.
+- **Game:** the fight engine uses each fighter's style profile (aggression, kicking, pace). 
 
 ### View score
 For each row: sight distance to the centre of the ring and the angle down to the canvas.
