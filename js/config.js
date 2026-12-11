@@ -16,6 +16,6 @@ export const ARENA = {
   rotation: 2,
 };
 
-/** Fight night, 19:00 WIB. */
-export const FIGHT_NIGHT = "2026-12-12T19:00:00+07:00";
+/** Fight day start, 12:00 WIB (used for the countdown and default scene time). */
+export const FIGHT_NIGHT = "2026-12-12T12:00:00+07:00";
 export const TZ = "Asia/Jakarta";

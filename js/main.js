@@ -51,7 +51,7 @@ const arenaLayer = new GraphicsLayer({ title: "Indonesia Arena (model)", elevati
 const fighterLayer = new GraphicsLayer({ title: "Fighters", elevationInfo: { mode: "absolute-height" } });
 const trailLayer = new GraphicsLayer({ title: "Movement trails", elevationInfo: { mode: "absolute-height" } });
 
-const timeState = { date: "2026-12-12", minutes: 19 * 60 };
+const timeState = { date: "2026-12-12", minutes: 12 * 60 };
 const map = new Map({ basemap: new Basemap({ baseLayers: [imagery] }), ground: "world-elevation", layers: [osmBuildings, accessLayer, contextLayer, arenaLayer, fighterLayer, trailLayer] });
 
 const view = new SceneView({
@@ -193,7 +193,7 @@ function applyTime() {
   $("#timeSlider").setAttribute("aria-valuetext", `${h12}:${mm} ${ap} WIB`);
 }
 $("#timeSlider").addEventListener("input", (e) => { timeState.minutes = Number(e.target.value); applyTime(); });
-$("#btnFightNight").addEventListener("click", () => { timeState.date = "2026-12-12"; timeState.minutes = 19 * 60; applyTime(); });
+$("#btnFightNight").addEventListener("click", () => { timeState.date = "2026-12-12"; timeState.minutes = 12 * 60; applyTime(); });
 $("#btnNow").addEventListener("click", () => {
   const now = new Date();
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now).map((p) => [p.type, p.value]));
@@ -233,11 +233,11 @@ async function loadWeather() {
     const [label, type] = WMO(w.current.weather_code);
     weatherState.live = { label, type, cloud: (w.current.cloud_cover ?? 50) / 100 };
     $("#wxLive").innerHTML = `Now in Senayan: <b>${esc(fmt(w.current.temperature_2m, 0))}°C</b>, ${esc(label.toLowerCase())} · humidity ${esc(fmt(w.current.relative_humidity_2m))}% · wind ${esc(fmt(w.current.wind_speed_10m))} km/h`;
-    const idx = w.hourly.time.indexOf("2026-12-12T19:00");
+    const idx = w.hourly.time.indexOf("2026-12-12T12:00");
     if (idx >= 0) {
       const [fl, ft] = WMO(w.hourly.weather_code[idx]);
       weatherState.forecast = { label: fl, type: ft };
-      $("#wxFight").innerHTML = `Fight-night forecast (12 Dec, 7 PM): <b>${esc(fmt(w.hourly.temperature_2m[idx]))}°C</b>, ${esc(fl.toLowerCase())}, ${esc(fmt(w.hourly.precipitation_probability[idx] ?? 0))}% chance of rain`;
+      $("#wxFight").innerHTML = `Fight-day forecast (12 Dec): <b>${esc(fmt(w.hourly.temperature_2m[idx]))}°C</b>, ${esc(fl.toLowerCase())}, ${esc(fmt(w.hourly.precipitation_probability[idx] ?? 0))}% chance of rain`;
       $("#weatherSel option[value=forecast]").disabled = false;
     } else {
       $("#wxFight").textContent = "The 12 December forecast is not yet within Open-Meteo's 16-day range.";
