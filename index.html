@@ -159,7 +159,6 @@
       <table id="simStats" class="stats"></table>
       <table id="simCards" class="stats cards"></table>
       <p class="fine"><b>Kickstriking rules (UCC Holy Book v1.2, used by BYON Combat).</b> Allowed: punches incl. the spinning backfist; kicks to the legs, body and head; push kicks; calf kicks; knees to the head and body incl. the flying knee; slicing and spinning elbows. Not allowed, so not in the game: 12–6 and downward elbows, oblique kicks, sweeps, throws and pulling the head in a clinch. A caught kick allows one strike, then release. Rounds are scored 10-9 with no 10-10 rounds; a knockdown makes it 10-8; three knockdowns in a round or four in the fight stop it; level cards go to a Judgement Round, never a draw.</p>
-      <p class="fine"><b>Game simulation, not a prediction.</b> Every strike is aimed at a point on the opponent's body (head, chin, solar plexus, ribs, thigh, calf) and lands only if the glove, elbow, knee or shin actually reaches it, so range, footwork and slips decide what connects. Accuracy and power fall as stamina drops, counters hit harder, a guard absorbs most of a punch but not a leg kick, and advanced techniques score more when they land clean. The AI uses each fighter's style profile (aggression, kicking, pace), not real fight data. At a real venue, positions would come from optical or wearable tracking streamed through ArcGIS Velocity.</p>
     </section>
 
     <!-- SEATS -->
@@ -188,7 +187,6 @@
       <div id="scoreLegend" class="legend" hidden><span>0</span><i></i><span>100</span></div>
       <div id="egressLegend" class="legend egress" hidden><span>≤ 3 min</span><i></i><span>8 min+</span></div>
       <p id="egressNote" class="fine" hidden></p>
-      <p class="fine">Ticket categories follow the official BYON World Grand Prix 2026 seat map: VVIP Ringside and VIP on the floor; CAT 1 (front rows), CAT 2 (centre) and CAT 3 on the long sides of the lower tier; CAT 4 at its ends; Sky Box and VIP Lounge (corners) at the front of the upper tier; CAT 5 behind them. The bowl itself is modelled from typical arena proportions, so treat each section as a vantage point, not a seat number. Click any section in the scene to select it.</p>
     </section>
 
     <!-- ANALYSIS -->
@@ -206,11 +204,6 @@
       <p id="toolResult" class="result" aria-live="polite"></p>
       <h4>Transit access from Indonesia Arena</h4>
       <table id="accessTable" class="stats access"></table>
-      <p class="fine">*Estimate: straight-line distance × 1.3 (route detour factor) at 80 m per minute. Stops and stations from OpenStreetMap. Turn on “Transit access lines” or pick the “Transit access” view.</p>
-      <h4>Weather</h4>
-      <p id="wxLive" class="note">Loading live weather…</p>
-      <p id="wxFight" class="note"></p>
-      <p class="fine">Weather data: Open-Meteo.com (CC BY 4.0). Rain and fog are drawn outside only: inside the arena the roof keeps the weather out.</p>
     </section>
 
     <!-- VISION -->
@@ -301,7 +294,7 @@
 <!-- Credits -->
 <footer class="credit">
   <span>Created by <b class="credit-name"></b></span>
-  <span><a href="https://developers.arcgis.com/javascript/latest/" target="_blank" rel="noopener">Powered by Esri</a></span>
+  <span><a href="https://developers.arcgis.com/javascript/latest/" target="_blank" rel="noopener">Powered by Esri</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a></span>
 </footer>
 
 <noscript><p class="noscript">This digital twin needs JavaScript and WebGL2.</p></noscript>
