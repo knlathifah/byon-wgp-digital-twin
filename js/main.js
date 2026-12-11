@@ -30,8 +30,9 @@ const [Map, SceneView, Basemap, TileLayer, SceneLayer, SceneFilter, GraphicsLaye
 ].map(load));
 const { makeFrame, inside } = await import("./geo.js");
 const reactiveUtils = await import(`${SDK}/core/reactiveUtils.js`);
-const { createArena, RING, WALL, EGRESS } = await import("./arena.js");
-const { createFight } = await import("./fight.js");
+const { createArena, RING, WALL, EGRESS, CATS, CAT_ORDER } = await import("./arena.js");
+const { flagSVG } = await import("./flags.js");
+const { createFight, MOVES } = await import("./fight.js");
 
 progress(22, "Loading event and fighter data…");
 const [EVENT, ROSTER, CTX] = await Promise.all(["event", "fighters", "context"].map((n) => fetch(`./data/${n}.json`).then((r) => r.json())));
@@ -49,10 +50,9 @@ const contextLayer = new GraphicsLayer({ title: "GBK context", elevationInfo: { 
 const accessLayer = new GraphicsLayer({ title: "Transit access", elevationInfo: { mode: "on-the-ground" }, visible: false });
 const arenaLayer = new GraphicsLayer({ title: "Indonesia Arena (model)", elevationInfo: { mode: "absolute-height" } });
 const fighterLayer = new GraphicsLayer({ title: "Fighters", elevationInfo: { mode: "absolute-height" } });
-const trailLayer = new GraphicsLayer({ title: "Movement trails", elevationInfo: { mode: "absolute-height" } });
 
 const timeState = { date: "2026-12-12", minutes: 12 * 60 };
-const map = new Map({ basemap: new Basemap({ baseLayers: [imagery] }), ground: "world-elevation", layers: [osmBuildings, accessLayer, contextLayer, arenaLayer, fighterLayer, trailLayer] });
+const map = new Map({ basemap: new Basemap({ baseLayers: [imagery] }), ground: "world-elevation", layers: [osmBuildings, accessLayer, contextLayer, arenaLayer, fighterLayer] });
 
 const view = new SceneView({
   container: "viewDiv",
@@ -136,7 +136,7 @@ function updateLighting() {
 { const set0 = arena.set; arena.set = (patch) => { set0(patch); updateLighting(); }; }
 
 progress(70, "Rigging the fighters…");
-const fight = createFight({ frame, layer: fighterLayer, trailLayer, Graphic, view });
+const fight = createFight({ frame, layer: fighterLayer, Graphic, view });
 
 /* ------------------------------------------------------------------ */
 /* 3. Context: landmarks, transit, access lines, Fighter Wall           */
@@ -252,22 +252,26 @@ async function loadWeather() {
 /* ------------------------------------------------------------------ */
 /* 5. Views (camera presets)                                           */
 /* ------------------------------------------------------------------ */
+/* Inside the arena the camera sits a metre above the floor, which can be below the
+   rendered terrain surface: let it go there only for indoor views. */
+function indoorCamera(on) { try { map.ground.navigationConstraint = { type: on ? "none" : "stay-above" }; } catch (e) { console.warn(e); } }
 const camAt = (pu, pv, pz, tu, tv, tz, fov = 55) => new Camera({ position: frame.point(pu, pv, pz), heading: frame.heading(pu, pv, tu, tv), tilt: frame.tilt(pu, pv, pz, tu, tv, tz), fov });
 const VIEWS = [
   { id: "gbk", name: "GBK Senayan", note: "Indonesia Arena beside the main stadium and the MRT line", roof: "solid", cam: () => camAt(520, -980, 560, 90, -180, 0, 55) },
   { id: "exterior", name: "Indonesia Arena", note: "Facade follows the OpenStreetMap footprint", roof: "solid", cam: () => camAt(285, -320, 165, 0, 0, 14) },
-  { id: "wall", name: "Fighter Wall", note: "The 16 contenders on the banner outside the arena, in banner order (position approximate)", roof: "solid", cam: () => camAt(0, WALL.v - 27, 4.4, 0, WALL.v, 1.7, 62) },
+  { id: "wall", name: "Fighter Wall", note: "The 16 contenders on the banner outside the arena, in banner order (position approximate)", roof: "solid", cam: () => camAt(0, WALL.v - 23, 3.0, 0, WALL.v, 1.6, 58) },
   { id: "cutaway", name: "Cutaway (x-ray)", note: "Transparent roof: seating bowl, ring and rig", roof: "xray", cam: () => camAt(95, -105, 85, 0, 0, 4) },
   { id: "plan", name: "Plan view", note: "Floor layout: ring, ringside, walkout runway", roof: "off", cam: () => new Camera({ position: frame.point(0, 0, 150), heading: frame.heading(0, 0, 0, 1), tilt: 0.5, fov: 55 }) },
-  { id: "upper", name: "Upper bowl", note: "View from the middle row of section 213", roof: "solid", cam: () => seatCamera(arena.sections.find((s) => s.id === "213")) },
-  { id: "ringside", name: "Ringside", note: "Floor level beside the judges' table", roof: "solid", cam: () => camAt(-9.5, -13, 3.4, 0, 0, 1.6, 60) },
-  { id: "broadcast", name: "Broadcast camera", note: "Main camera platform on the east side", roof: "solid", cam: () => camAt(25.5, 0, 3.4, 0, 0, 1.8, 40) },
-  { id: "walkout", name: "Walkout tunnel", note: "From the tunnel mouth to the ring", roof: "solid", cam: () => camAt(arena.tunnelU + 1.5, 0, 1.9, 0, 0, 2.2, 60) },
+  { id: "upper", indoor: true, name: "Upper bowl", note: "View from CAT 5, section 213 (upper tier)", roof: "solid", cam: () => seatCamera(arena.sections.find((s) => s.id === "213")) },
+  { id: "ringside", indoor: true, name: "Ringside", note: "Floor level beside the judges' table", roof: "solid", cam: () => camAt(-9.5, -13, 3.4, 0, 0, 1.6, 60) },
+  { id: "broadcast", indoor: true, name: "Broadcast camera", note: "Main camera platform on the east side", roof: "solid", cam: () => camAt(25.5, 0, 3.4, 0, 0, 1.8, 40) },
+  { id: "walkout", indoor: true, name: "Walkout tunnel", note: "From the tunnel mouth to the ring", roof: "solid", cam: () => camAt(arena.tunnelU + 1.5, 0, 1.9, 0, 0, 2.2, 60) },
   { id: "transit", name: "Transit access", note: "MRT, KRL commuter rail and TransJakarta around GBK", roof: "solid", access: true, cam: () => camAt(400, -2250, 1500, 300, -380, 0, 55) },
 ];
 async function goView(id, animate = true) {
   const v = VIEWS.find((x) => x.id === id); if (!v) return;
   fight.setCamera("free"); syncCamButtons();
+  indoorCamera(!!v.indoor);
   arena.set({ roof: v.roof });
   $("#roofSel").value = v.roof;
   if (v.access) { accessLayer.visible = true; $("#lyrAccess").checked = true; }
@@ -371,18 +375,24 @@ $("#bracket").addEventListener("click", (e) => {
 });
 renderBracket();
 
-// Fighter Wall strip, in banner order (61 kg left of the logo, 67 kg right of it)
+// Fighter Wall strip, in banner order (61 kg left of the logo, 67 kg right of it).
+// Cards follow the banner: tall arch, flag on top, portrait, name running up the card.
 {
   const order = ROSTER.fighterWallOrder;
-  const tile = (f) => {
-    const cols = ROSTER.countries[f.country].colors;
-    const stripes = cols.map((col, i, a) => `${col} ${(i / a.length) * 100}% ${((i + 1) / a.length) * 100}%`).join(",");
-    return `<button type="button" data-fighter="${f.id}" title="${esc(f.name)} · ${esc(ROSTER.countries[f.country].name)} · ${f.division} kg"><i style="background:linear-gradient(180deg,${stripes})"></i><img src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy" /><span>${esc(shortName(f))}</span></button>`;
+  const nameLines = (f) => {
+    const parts = (f.id === "kkcal" ? "KKCAL" : f.name.toUpperCase()).split(" ");
+    return parts.length > 1 ? [parts.slice(0, -1).join(" "), parts[parts.length - 1]] : [parts[0]];
   };
+  const tile = (f, i) => `<button type="button" class="fw-card" data-fighter="${f.id}" style="--i:${i}" title="${esc(f.name)} · ${esc(ROSTER.countries[f.country].name)} · ${f.division} kg">
+      <span class="fw-flag">${flagSVG(f.country, ROSTER.countries[f.country].colors)}</span>
+      <img class="fw-photo" src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy" />
+      <span class="fw-name">${nameLines(f).map((l) => `<b>${esc(l)}</b>`).join("")}</span>
+      <span class="fw-sheen" aria-hidden="true"></span>
+    </button>`;
   const half = order.length / 2;
-  $("#fwall").innerHTML = order.slice(0, half).map((id) => tile(FIGHTERS[id])).join("")
+  $("#fwall").innerHTML = order.slice(0, half).map((id, i) => tile(FIGHTERS[id], i)).join("")
     + `<button type="button" class="fwall-logo" data-view="wall" title="See the Fighter Wall in 3D"><img src="./assets/brand/byon-wgp-logo-full-720.webp" alt="BYON World Grand Prix" /></button>`
-    + order.slice(half).map((id) => tile(FIGHTERS[id])).join("");
+    + order.slice(half).map((id, i) => tile(FIGHTERS[id], i + half)).join("");
   $("#fwall").addEventListener("click", (e) => {
     const f = e.target.closest("[data-fighter]"); if (f) { showFighter(f.dataset.fighter); return; }
     if (e.target.closest("[data-view]")) goView("wall");
@@ -421,7 +431,7 @@ function showFighter(id) {
       <button type="button" class="btn" id="fdWalk">3D walkout</button>
     </div>`;
   $("#fdBack").onclick = () => { $("#fighterDetail").hidden = true; $("#roster").hidden = false; $("#rosterSwitch").hidden = false; };
-  $("#fdWalk").onclick = () => { closeGame(); if (innerWidth <= 760) document.body.classList.remove("dock-open"); arena.set({ roof: "solid" }); $("#roofSel").value = "solid"; fight.walkout(f, corner, arena.tunnelU); showHud(`${f.name} · walkout`, ""); };
+  $("#fdWalk").onclick = () => { closeGame(); indoorCamera(true); if (innerWidth <= 760) document.body.classList.remove("dock-open"); arena.set({ roof: "solid" }); $("#roofSel").value = "solid"; fight.walkout(f, corner, arena.tunnelU); showHud(`${f.name} · walkout`, ""); };
   $("#fdPlay").onclick = () => { prepareFight(bout.id, { as: id }); setMode("play"); startFight(); };
 }
 
@@ -469,6 +479,7 @@ function startFight() {
   hideHud();
   arena.set({ roof: "solid" }); $("#roofSel").value = "solid";
   $("#result").hidden = true;
+  indoorCamera(true);
   fight.load(b, s.red, s.blue, { mode: simMode, roundLen: Number($("#simLen").value), difficulty: $("#simDiff").value, speed: Number($("#simSpeed").value) });
   fight.setCamera("broadcast"); syncCamButtons();
   $("#game").hidden = false; $("#pad").hidden = simMode !== "play";
@@ -501,7 +512,7 @@ fight.onUpdate((s) => {
     const hp = $(`${P}Hp`); hp.style.width = `${f.hp}%`; hp.classList.toggle("low", f.hp < 30);
     $(`${P}St`).style.width = `${f.st}%`;
   }
-  $("#gRound").textContent = s.phase === "break" ? `End of round ${s.round}` : s.phase === "over" ? "Final" : `Round ${s.round} of ${s.rounds}`;
+  $("#gRound").textContent = s.phase === "break" ? (s.judgement && s.round === s.rounds - 1 ? "Judgement Round next" : `End of round ${s.round}`) : s.phase === "over" ? "Final" : s.judgement ? "Judgement Round" : `Round ${s.round} of ${s.rounds}`;
   $("#gClock").textContent = s.phase === "break" ? clock(s.breakLeft) : clock(s.left);
   $("#gScore").textContent = s.cards.length ? s.cards.map((c) => `${c[0]}-${c[1]}`).join(" · ") : "";
   // analytics table, a few times a second
@@ -509,7 +520,8 @@ fight.onUpdate((s) => {
   const rows = [
     ["Strikes landed / thrown", (f) => `${fmt(f.landed)} / ${fmt(f.thrown)}`], ["Accuracy", (f) => pct(f.acc)],
     ["Power strikes landed", (f) => `${fmt(f.sigL)} / ${fmt(f.sigT)}`], ["Damage dealt", (f) => fmt(f.dmg)],
-    ["Knockdowns", (f) => fmt(f.kd)], ["Counters", (f) => fmt(f.counters)], ["Slips", (f) => fmt(f.slipped)],
+    ["Advanced techniques landed", (f) => fmt(f.advL)], ["Knockdowns", (f) => fmt(f.kd)], ["Counters", (f) => fmt(f.counters)],
+    ["Slips", (f) => fmt(f.slipped)], ["Kicks caught", (f) => fmt(f.catches)],
     ["Health", (f) => fmt(f.hp)], ["Stamina", (f) => fmt(f.st)], ["Leg damage", (f) => pct(f.legDmg)],
     ["Distance moved", (f) => `${fmt(f.dist)} m`], ["Ring-centre control", (f) => pct(f.centerPct)], ["Time pressing forward", (f) => pct(f.pressPct)],
   ];
@@ -541,10 +553,13 @@ function tick(text, side) {
 const nameOf = (side) => { const s = sides(); return shortName(s[side]); };
 fight.onEvent((ev) => {
   if (ev.type === "intro") callout(`${nameOf("red")} vs ${nameOf("blue")}`, "small", 1500);
-  else if (ev.type === "round") { callout(`Round ${ev.round}`, "gold", 900); setTimeout(() => callout("Fight!", "", 700), 950); }
+  else if (ev.type === "round") { callout(ev.judgement ? "Judgement Round" : `Round ${ev.round}`, "gold", 900); setTimeout(() => callout("Fight!", "", 700), 950); }
+  else if (ev.type === "judgement") callout("Level on the cards: Judgement Round", "small", 1800);
+  else if (ev.type === "catch") { callout("Kick caught!", "gold small", 700); tick(`${nameOf(ev.side)} catches the kick · one strike, then release`, ev.side); }
   else if (ev.type === "break") callout(`End of round ${ev.round}`, "small", 1600);
   else if (ev.type === "counter") { callout("Counter!", "gold small", 650); tick(`${nameOf(ev.side)} · ${ev.label} · ${fmt(ev.dmg)}`, ev.side); }
-  else if (ev.type === "hit" && ev.dmg >= 8) tick(`${nameOf(ev.side)} · ${ev.label} · ${fmt(ev.dmg)}`, ev.side);
+  else if (ev.type === "hit" && (ev.dmg >= 8 || ev.adv)) tick(`${nameOf(ev.side)} · ${ev.label} · ${fmt(ev.dmg)}`, ev.side);
+  else if (ev.type === "whiff" && fight.mode === "play" && ev.side === "red") tick(ev.why === "smothered" ? "Too close for that one" : "Out of range", "red");
   else if (ev.type === "slip") tick(`${nameOf(ev.side)} slips it`, ev.side);
   else if (ev.type === "block" && fight.mode === "play" && ev.side === "blue") tick(`Blocked`, "blue");
   else if (ev.type === "tired") tick("Too tired: let your stamina recover", "red");
@@ -556,12 +571,12 @@ fight.onEvent((ev) => {
 function showResult(r) {
   const s = sides();
   const won = r.winner ? s[r.winner] : null;
-  callout(r.method.startsWith("KO") ? "K.O.!" : r.method.startsWith("TKO") ? "T.K.O.!" : r.winner ? "Decision" : "Draw", "gold", 1800);
+  callout(r.method.startsWith("KO") ? "K.O.!" : r.method.startsWith("TKO") ? "T.K.O.!" : "Decision", "gold", 1800);
   setTimeout(() => {
-    const you = simMode === "play" ? (r.winner === "red" ? "You win" : r.winner === "blue" ? "You lose" : "Draw") : "Result";
+    const you = simMode === "play" ? (r.winner === "red" ? "You win" : "You lose") : "Result";
     $("#resKicker").textContent = you;
-    $("#resTitle").textContent = won ? won.name : "Draw";
-    $("#resMethod").textContent = r.winner ? `wins by ${r.method}${r.method === "Decision" ? "" : ` · round ${r.round}, ${r.time}`}` : "The scorecards are level after three rounds.";
+    $("#resTitle").textContent = won.name;
+    $("#resMethod").textContent = `wins by ${r.method}${r.method.startsWith("Decision") ? "" : ` · round ${r.round}, ${r.time}`}`;
     const snap = { cards: r.cards, red: { id: s.red.id }, blue: { id: s.blue.id } };
     $("#resCards").innerHTML = scorecard(snap);
     $("#resStats").innerHTML = $("#simStats").innerHTML;
@@ -571,15 +586,42 @@ function showResult(r) {
 $("#resAgain").addEventListener("click", () => startFight());
 $("#resClose").addEventListener("click", () => { $("#result").hidden = true; });
 
-/* keyboard + on-screen pad */
+/* keyboard + on-screen pad: every technique, left and right */
+const MOVE_GROUPS = [["punch", "Punches"], ["kick", "Kicks"], ["close", "Knees & elbows"], ["special", "Specials"]];
+const sideName = (id, m) => (id === "jab" ? "Jab" : id === "cross" ? "Cross" : m.row === "Special" ? m.label : m.side === "L" ? "Left" : "Right");
+function moveRows(group) {
+  const rows = new globalThis.Map();
+  for (const [id, m] of Object.entries(MOVES)) if (m.group === group) { if (!rows.has(m.row)) rows.set(m.row, {}); rows.get(m.row)[m.row === "Special" ? id : m.side] = [id, m]; }
+  return rows;
+}
+const moveBtn = ([id, m], wide = false) => `<button type="button" data-in="${id}" class="${m.group}${wide ? " wide" : ""}${m.adv ? " adv" : ""}" title="${esc(m.label)}${m.adv ? " (advanced technique)" : ""}">${esc(sideName(id, m))}<kbd>${esc(m.key === " " ? "Space" : m.key.toUpperCase())}</kbd></button>`;
+$("#moves").innerHTML = `<div class="mtabs" role="tablist" aria-label="Technique groups">${MOVE_GROUPS.map(([g, n], i) => `<button type="button" role="tab" data-group="${g}" aria-selected="${i === 0}">${n}</button>`).join("")}</div>`
+  + MOVE_GROUPS.map(([g], i) => `<div class="mgroup" data-group="${g}"${i ? " hidden" : ""}>${[...moveRows(g)].map(([row, sides]) => g === "special"
+    ? Object.values(sides).map((x) => `<div class="mrow single">${moveBtn(x, true)}</div>`).join("")
+    : `<div class="mrow"><span>${esc(row)}</span>${sides.L && sides.R ? moveBtn(sides.L) + moveBtn(sides.R) : moveBtn(sides.L ?? sides.R, true)}</div>`).join("")}</div>`).join("")
+  + `<div class="mrow def"><button type="button" data-in="block" class="def">Block<kbd>Space</kbd></button><button type="button" data-in="dodge" class="def">Slip<kbd>Shift</kbd></button><button type="button" data-in="catch" class="def">Catch<kbd>;</kbd></button></div>`;
+function showMoveGroup(g) {
+  $$("#moves .mtabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.group === g));
+  $$("#moves .mgroup").forEach((el) => { el.hidden = el.dataset.group !== g; });
+}
+$("#moves .mtabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showMoveGroup(b.dataset.group); });
+// controls help, generated from the same table
+$("#keysList").innerHTML = `<div><dt>Move</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys (forward = towards your opponent)</dd></div>`
+  + MOVE_GROUPS.map(([g, n]) => `<div><dt>${esc(n)}</dt><dd>${[...moveRows(g)].map(([row, sides]) => {
+    const list = Object.values(sides);
+    if (g === "special") return list.map(([, m]) => `<kbd>${esc(m.key)}</kbd> ${esc(m.label.toLowerCase())}`).join(" · ");
+    return `${list.map(([, m]) => `<kbd>${esc(m.key.toUpperCase())}</kbd>`).join("")} ${esc(row.toLowerCase())}${list.length > 1 ? " L/R" : ""}`;
+  }).join(" · ")}</dd></div>`).join("")
+  + `<div><dt>Defence</dt><dd>hold <kbd>Space</kbd> to block · <kbd>Shift</kbd> to slip · <kbd>;</kbd> to catch a body kick or push kick (one strike, then release)</dd></div>`;
 const KEYMAP = { w: "fwd", arrowup: "fwd", s: "back", arrowdown: "back", a: "left", arrowleft: "left", d: "right", arrowright: "right",
-  j: "jab", k: "cross", l: "hook", u: "upper", i: "kick", o: "lowkick", p: "knee", " ": "block", shift: "dodge" };
+  ...Object.fromEntries(Object.entries(MOVES).map(([id, m]) => [m.key.toLowerCase(), id])), " ": "block", shift: "dodge", ";": "catch" };
 function keyHandler(e) {
   if (!fight.active || fight.mode !== "play" || e.target.closest?.("input, select, textarea")) return;
   const act = KEYMAP[e.key.toLowerCase()]; if (!act) return;
   e.preventDefault(); e.stopPropagation();
   if (e.type === "keydown" && e.repeat && !["fwd", "back", "left", "right", "block"].includes(act)) return;
   fight.input(act, e.type === "keydown");
+  if (e.type === "keydown" && MOVES[act]) showMoveGroup(MOVES[act].group);
   const btn = $(`#pad [data-in="${act}"]`); btn?.classList.toggle("on", e.type === "keydown");
 }
 addEventListener("keydown", keyHandler, { capture: true });
@@ -600,11 +642,44 @@ function hideHud(delay = 0) { clearTimeout(hudTimer); hudTimer = setTimeout(() =
 /* ------------------------------------------------------------------ */
 /* 9. View from a seat + exit time                                     */
 /* ------------------------------------------------------------------ */
-const ORDER = arena.sections;
-let seatIdx = ORDER.findIndex((s) => s.id === "107");
+// sections in ticket-category order (as on the official seat map), then around the bowl
+const angleOf = (s) => (s.tier === "floor" ? 0 : ((((s.a0 + s.a1) / 2) % 360) + 360) % 360);
+const ORDER = arena.sections.slice().sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat) || (a.early ? 1 : 0) - (b.early ? 1 : 0) || angleOf(a) - angleOf(b) || a.id.localeCompare(b.id));
+const angDist = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+/** Representative section for a category: a central view on the long (south) side, or the west end for Early Entry. */
+function repSection(cat, early = false) {
+  const aim = { cat1: 270, cat2: 270, cat3: early ? 238 : 302, cat4: early ? 180 : 0, lounge: 322, sky: 270, cat5: early ? 180 : 270 }[cat] ?? 270;
+  const list = ORDER.filter((s) => s.cat === cat && !!s.early === !!early);
+  if (list[0]?.tier === "floor") return list.find((s) => s.id.endsWith("-S")) ?? list[0];
+  return list.reduce((a, s) => (angDist(angleOf(s), aim) < angDist(angleOf(a), aim) ? s : a), list[0]);
+}
+let seatIdx = ORDER.indexOf(repSection("cat2"));
+const TICKETS = [...CAT_ORDER.map((c) => [c, false]), ["cat3", true], ["cat4", true], ["cat5", true]];
+const ticketName = (cat, early) => `${early ? "Early Entry " : ""}${CATS[cat].name}`;
+const rgb = (c) => `rgb(${c.join(",")})`;
+// seat map: drawn from the model's own section outlines, coloured like the official map
+{
+  const outs = ORDER.map((s) => ({ s, pts: arena.outline(s) }));
+  const all = outs.flatMap((o) => o.pts);
+  const pad = 1.5, u0 = Math.min(...all.map((p) => p[0])) - pad, u1 = Math.max(...all.map((p) => p[0])) + pad;
+  const v0 = Math.min(...all.map((p) => p[1])) - pad, v1 = Math.max(...all.map((p) => p[1])) + pad;
+  const P = ([u, v]) => `${(u - u0).toFixed(2)},${(v1 - v).toFixed(2)}`;
+  const H = RING.half;
+  $("#seatMap").innerHTML = `<svg viewBox="0 0 ${(u1 - u0).toFixed(1)} ${(v1 - v0).toFixed(1)}" role="group" aria-label="Seat map by ticket category">
+    <rect x="${(-30 - u0).toFixed(1)}" y="${(v1 - 1.4).toFixed(1)}" width="${(30 - H).toFixed(1)}" height="2.8" class="runway"/>
+    ${outs.map(({ s, pts }) => `<polygon points="${pts.map(P).join(" ")}" fill="${rgb(CATS[s.cat].color)}" data-id="${s.id}"${s.early ? ' class="early"' : ""}><title>${esc(s.name)}</title></polygon>`).join("")}
+    <rect x="${(-H - u0).toFixed(1)}" y="${(v1 - H).toFixed(1)}" width="${2 * H}" height="${2 * H}" class="ringbox"/>
+    <text x="${(-u0).toFixed(1)}" y="${(v1 + 1.5).toFixed(1)}" class="ringlbl">RING</text>
+    <text x="${(-19 - u0).toFixed(1)}" y="${(v1 + 1.2).toFixed(1)}" class="lbl">FIGHTER ENTRANCE</text>
+    <text x="${(-46 - u0).toFixed(1)}" y="${(v1 + 1).toFixed(1)}" class="lbl ee" transform="rotate(-90 ${(-46 - u0).toFixed(1)} ${(v1 + 1).toFixed(1)})">EARLY ENTRY</text>
+  </svg>`;
+  $("#seatLegend").innerHTML = TICKETS.map(([c, e]) => `<button type="button" data-cat="${c}" data-early="${e ? 1 : 0}"><i style="background:${rgb(CATS[c].color)}"></i>${esc(ticketName(c, e))}</button>`).join("");
+  $("#seatMap").addEventListener("click", (e) => { const p = e.target.closest("[data-id]"); if (!p) return; highlightOn = true; seatIdx = ORDER.findIndex((s) => s.id === p.dataset.id); renderSeat(); sitHere(); });
+  $("#seatLegend").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; highlightOn = true; seatIdx = ORDER.indexOf(repSection(b.dataset.cat, b.dataset.early === "1")); renderSeat(); sitHere(); });
+}
 let seatHighlight = null, losAnalysis = null;
-$("#seatSel").innerHTML = [["floor", "Ringside (floor)"], ["lower", "Lower bowl"], ["upper", "Upper bowl"]].map(([t, n]) =>
-  `<optgroup label="${n}">${ORDER.filter((s) => s.tier === t).map((s) => `<option value="${s.id}">${esc(s.name ?? `Section ${s.id}`)}</option>`).join("")}</optgroup>`).join("");
+$("#seatSel").innerHTML = TICKETS.map(([c, e]) =>
+  `<optgroup label="${esc(ticketName(c, e))}">${ORDER.filter((s) => s.cat === c && !!s.early === e).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
 {
   const over = ORDER.filter((s) => s.egress > EGRESS.target);
   const worst = ORDER.reduce((a, s) => (s.egress > a.egress ? s : a), ORDER[0]);
@@ -612,18 +687,22 @@ $("#seatSel").innerHTML = [["floor", "Ringside (floor)"], ["lower", "Lower bowl"
 }
 function seatCamera(s) {
   const [u, v, z] = s.eye;
-  return camAt(u, v, z, 0, 0, RING.canvas + 0.7, 58);
+  // on the floor the canvas is above eye level: look at the fighters, not the apron
+  return s.tier === "floor" ? camAt(u, v, z, 0, 0, RING.canvas + 1.1, 62) : camAt(u, v, z, 0, 0, RING.canvas + 0.7, 58);
 }
 function renderSeat() {
   const s = ORDER[seatIdx];
   $("#seatSel").value = s.id;
   $("#seatStats").innerHTML = [
-    ["Zone", s.zone], ["Distance to ring centre", `${fmt(s.dist, 1)} m`], ["Eye height (above floor)", `${fmt(s.eye[2], 1)} m`],
+    ["Ticket category", ticketName(s.cat, s.early)], ["Where", s.tier === "floor" ? "Arena floor" : `${s.tier === "lower" ? "Lower" : "Upper"} tier, section ${s.sec}${s.cat === "cat1" || s.cat === "sky" || s.cat === "lounge" ? ", front rows" : ""}`],
+    ["Distance to ring centre", `${fmt(s.dist, 1)} m`], ["Eye height (above floor)", `${fmt(s.eye[2], 1)} m`],
     ["Viewing angle to the canvas", `${fmt(s.angle, 0)}° down`], ["View score", `${s.score} / 100`], ["Seats (model estimate)", `± ${fmt(s.seats)}`],
     ["Estimated exit time", `${fmt(s.egress, 1)} min (${fmt(s.egressFlow, 1)} queue + ${fmt(s.egressWalk, 1)} walk)`],
     ["Bottleneck", s.egressGate > s.egressVom ? `Gate ${s.gate + 1} (${fmt(s.gateLoad)} people share it)` : `Section exits (${fmt(s.exitWidth, 1)} m wide)`],
   ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   $("#seatMeter").style.width = `${s.score}%`;
+  $$("#seatMap [data-id]").forEach((p) => p.classList.toggle("on", p.dataset.id === s.id));
+  $$("#seatLegend [data-cat]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === s.cat && (b.dataset.early === "1") === !!s.early));
   seatHighlight?.remove();
   seatHighlight = highlightOn ? arenaLV.highlight(s.graphic) : null;
 }
@@ -632,12 +711,16 @@ $("#pane-seat").addEventListener("pointerdown", () => { if (!highlightOn) { high
 $("#seatPrev").addEventListener("click", () => { seatIdx = (seatIdx - 1 + ORDER.length) % ORDER.length; renderSeat(); });
 $("#seatNext").addEventListener("click", () => { seatIdx = (seatIdx + 1) % ORDER.length; renderSeat(); });
 $("#seatSel").addEventListener("change", (e) => { seatIdx = ORDER.findIndex((s) => s.id === e.target.value); renderSeat(); });
-$("#seatTake").addEventListener("click", async () => {
-  fight.setCamera("free"); syncCamButtons();
+/** Fly to the selected seat. A full house is switched on for the view, as on a fight day. */
+async function sitHere() {
+  fight.setCamera("free"); syncCamButtons(); indoorCamera(true);
   arena.set({ roof: "solid" }); $("#roofSel").value = "solid";
+  if (arena.state.mode === "zone") { arena.set({ mode: "crowd" }); $("input[name=seatMode][value=crowd]").checked = true; }
+  seatHighlight?.remove(); seatHighlight = null;          // the outline would sit right in front of you
   await view.goTo(seatCamera(ORDER[seatIdx]), { duration: 1800 }).catch(() => {});
   if ($("#seatLos").checked) runLos();
-});
+}
+$("#seatTake").addEventListener("click", () => sitHere());
 $("#seatLos").addEventListener("change", (e) => { if (e.target.checked) runLos(); else if (losAnalysis) { view.analyses.remove(losAnalysis); losAnalysis = null; $("#losResult").textContent = ""; } });
 async function runLos() {
   const s = ORDER[seatIdx];

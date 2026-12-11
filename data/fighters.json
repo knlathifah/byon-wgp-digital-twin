@@ -1,7 +1,7 @@
 {
  "meta": {
   "updated": "2026-12-11",
-  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Portraits are cropped from the event's Fighter Wall banner photos, in banner order."
+  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Portraits are cropped from the event's Fighter Wall banner photos, in banner order; the 67 kg portraits were re-cropped from sharper banner photos and rectified for perspective (straightened, not reshaped)."
  },
  "countries": {
   "INA": {
@@ -369,7 +369,7 @@
    "look": {
     "skin": "#bf8b63",
     "hair": "#141110",
-    "hairStyle": "short"
+    "hairStyle": "swept"
    },
    "photo": "assets/fighters/iman-rakib.jpg",
    "fighterWall": 15
@@ -467,7 +467,7 @@
    "look": {
     "skin": "#cf9f7c",
     "hair": "#141110",
-    "hairStyle": "short"
+    "hairStyle": "curly"
    },
    "photo": "assets/fighters/bashir-mazreavi.jpg",
    "fighterWall": 12
@@ -491,7 +491,7 @@
    "look": {
     "skin": "#d6a888",
     "hair": "#1d1612",
-    "hairStyle": "short"
+    "hairStyle": "swept"
    },
    "photo": "assets/fighters/amin-guliyev.jpg",
    "fighterWall": 14
