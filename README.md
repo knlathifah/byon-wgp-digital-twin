@@ -14,8 +14,8 @@ Created by **Khadijah Nurul Lathifah**, GIS Analyst.
 |---|---|
 | **Venue in context** | Indonesia Arena on Esri World Imagery and World Elevation, with OpenStreetMap 3D Buildings around it. The OSM block of the arena is filtered out and replaced by a procedural model on the real OSM footprint. |
 | **Arena model** | Facade, domed roof, 44 stepped seating sections, ringside blocks, a 7.3 m ring with the event logo, lighting truss, centre-hung screen and walkout runway. Day/night lighting; house lights switch on when you step inside. |
-| **Ring of Fame** | The 16 contenders on the banner outside the arena, in the banner's exact order, in 3D and as a strip in the Fighters tab. |
-| **Views** | GBK Senayan, the arena, Ring of Fame, cutaway, plan, upper bowl, ringside, broadcast camera, walkout tunnel, transit access. |
+| **Fighter Wall** | The 16 contenders on the banner outside the arena, in the banner's exact order, in 3D and as a strip in the Fighters tab. |
+| **Views** | GBK Senayan, the arena, Fighter Wall, cutaway, plan, upper bowl, ringside, broadcast camera, walkout tunnel, transit access. |
 | **Seats** | View from any section with distance, eye height, viewing angle, a view score, a line-of-sight test to the ring, and an estimated exit time. Colour the stands by zone, crowd, view score or exit time. |
 | **Fight** | A playable bout for every quarter-final: you vs AI, or AI vs AI. Jab, cross, hook, uppercut, high kick, low kick, knee, block and slip, with stamina, counters, knockdowns, KO/TKO and 10-point-must scorecards. Live analytics: accuracy, power strikes, damage, ring-centre control, pressure, distance moved. |
 | **Analysis** | 3D distance, area, line of sight, viewshed and slice; transit access table; live Jakarta weather and the fight-night forecast (Open-Meteo). Rain and fog are drawn outside only. |
@@ -49,20 +49,20 @@ index.html            UI: intro, views rail, tabbed dock, fight overlay, time ba
 css/style.css         Fight-night theme (Barlow Condensed + Plus Jakarta Sans)
 js/config.js          SDK version, credit, arena coordinates, fight-night time
 js/main.js            Scene, layers, views, seats, exit times, analysis, weather, panels, fight UI
-js/arena.js           Procedural Indonesia Arena, ring and screen textures, Ring of Fame banner, egress model
+js/arena.js           Procedural Indonesia Arena, ring and screen textures, Fighter Wall banner, egress model
 js/fight.js           Jointed fighters (two-bone IK), combat model, AI, cameras, walkouts
 js/geo.js             Local arena frame + mesh builder
 data/event.json       Event facts + sources
-data/fighters.json    16 fighters, countries, bracket, style profiles, looks, Ring of Fame order
+data/fighters.json    16 fighters, countries, bracket, style profiles, looks, Fighter Wall order
 data/context.json     OSM footprints, transit stops, GBK landmarks
 assets/brand/         Event logo (ring version with the flag ring removed)
-assets/fighters/      Portraits cropped from the Ring of Fame banner
+assets/fighters/      Portraits cropped from the Fighter Wall banner
 ```
 
 ## Measured vs modelled
 
 - **Measured:** arena footprint, transit stops and landmarks (OpenStreetMap); terrain (World Elevation); imagery.
-- **Modelled:** building height, roof, seating bowl, section numbers, exits and gates, ring and rig placement, the Ring of Fame banner position.
+- **Modelled:** building height, roof, seating bowl, section numbers, exits and gates, ring and rig placement, the Fighter Wall banner position.
 - **Game, not prediction:** the fight engine uses each fighter's style profile (aggression, kicking, pace). It does not use real fight data or predict results.
 
 ### View score

@@ -17,8 +17,8 @@ export const RING = {
   postTop: 2.6,
 };
 const WALL_H = 30, ROOF_RISE = 10;
-/** Ring of Fame banner on the south forecourt (position approximate). */
-export const ROF = { u0: -15, u1: 15, v: -68, z0: 0.2, z1: 3.0 };
+/** Fighter Wall banner on the south forecourt (position approximate). */
+export const WALL = { u0: -15, u1: 15, v: -68, z0: 0.2, z1: 3.0 };
 const FLOOR = { A: 27, B: 19, n: 4 };
 const TUNNEL = { from: 174, to: 186 };            // degrees, west end of the lower bowl
 const LOWER = { rows: 16, z0: 0.9, z1: 10.5, sections: 20, k: 0.40 };
@@ -370,8 +370,8 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     return cv;
   }
 
-  /* ---------- Ring of Fame banner (outside the arena) ---------- */
-  function ringOfFameTexture(list, countries) {
+  /* ---------- Fighter Wall banner (outside the arena) ---------- */
+  function fighterWallTexture(list, countries) {
     const W = 4096, H = 384, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2a2410"); bg.addColorStop(0.55, "#5a4716"); bg.addColorStop(1, "#8a6b1c");
@@ -409,17 +409,17 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       if (l2) x.fillText(l2, px + pw / 2, py + ph - 12, pw - 10);
       px += pw + pad;
     });
-    x.fillStyle = "#f3d27a"; x.font = `600 24px ${DISPLAY}`; x.textAlign = "left"; x.fillText("BYON WORLD GRAND PRIX 2026 · RING OF FAME", 28, 26);
+    x.fillStyle = "#f3d27a"; x.font = `600 24px ${DISPLAY}`; x.textAlign = "left"; x.fillText("BYON WORLD GRAND PRIX 2026 · FIGHTER WALL", 28, 26);
     x.textAlign = "right"; x.fillText("INDONESIA ARENA · 12.12.2026", W - 28, 26);
     return cv;
   }
-  function buildRingOfFame() {
+  function buildFighterWall() {
     const mb = new MeshBuilder(frame);
-    const { u0, u1, v, z0, z1 } = ROF;
+    const { u0, u1, v, z0, z1 } = WALL;
     // banner faces south (towards -v)
-    mb.quad("rof", [u0, v, z0], [u1, v, z0], [u1, v, z1], [u0, v, z1], [255, 255, 255], [[0, 1], [1, 1], [1, 0], [0, 0]]);
-    mb.box("rofback", u0 - 0.15, u1 + 0.15, v + 0.02, v + 0.3, z0 - 1.5, z1 + 0.15, [24, 22, 18]);
-    mb.box("rofback", u0 - 0.15, u1 + 0.15, v - 0.6, v + 0.3, z0 - 1.5, z0, [70, 64, 52]);
+    mb.quad("wall", [u0, v, z0], [u1, v, z0], [u1, v, z1], [u0, v, z1], [255, 255, 255], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+    mb.box("wallback", u0 - 0.15, u1 + 0.15, v + 0.02, v + 0.3, z0 - 1.5, z1 + 0.15, [24, 22, 18]);
+    mb.box("wallback", u0 - 0.15, u1 + 0.15, v - 0.6, v + 0.3, z0 - 1.5, z0, [70, 64, 52]);
     return mb;
   }
 
@@ -502,8 +502,8 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       clad: { metallic: 0.1, roughness: 0.6, emissiveColor: [190, 205, 235], emissiveStrength: n ? 0.14 : 0 },
       roof: { metallic: 0.15, roughness: 0.55, emissiveColor: [190, 205, 235], emissiveStrength: n ? 0.06 : 0, color: [255, 255, 255, state.roof === "xray" ? 0.22 : 1], alphaMode: state.roof === "xray" ? "blend" : "opaque" },
       canvas: { colorTexture: textures.ring, emissiveTexture: textures.ring, emissiveColor: [255, 255, 255], emissiveStrength: n && state.ringLights ? 0.9 : 0.15, roughness: 0.8 },
-      rof: { colorTexture: textures.rof, emissiveTexture: textures.rof, emissiveColor: [255, 255, 255], emissiveStrength: n ? 0.85 : 0.2, roughness: 0.7 },
-      rofback: { roughness: 0.9 },
+      wall: { colorTexture: textures.wall, emissiveTexture: textures.wall, emissiveColor: [255, 255, 255], emissiveStrength: n ? 0.85 : 0.2, roughness: 0.7 },
+      wallback: { roughness: 0.9 },
       screen: { colorTexture: textures.screen, emissiveTexture: textures.screen, emissiveColor: [255, 255, 255], emissiveStrength: n ? 1.4 : 0.8 },
     };
   }
@@ -528,7 +528,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     put("screen", cache.screen ??= buildScreen());
     put("facade", cache.facade ??= buildFacade());
     put("roof", cache.roof ??= buildRoof());
-    if (textures.rof) put("ringOfFame", cache.rof ??= buildRingOfFame());
+    if (textures.wall) put("fighterWall", cache.wall ??= buildFighterWall());
     g.facade.visible = state.facade;
     g.roof.visible = state.roof !== "off";
   }
@@ -542,12 +542,12 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     const base = new URL("../assets/", import.meta.url).href;
     const jobs = [loadImg(base + "brand/byon-wgp-logo-ring.webp").then((im) => { images.ringLogo = im; }),
       loadImg(base + "brand/byon-wgp-logo.jpg").then((im) => { images.fullLogo = im; })];
-    const list = roster ? roster.ringOfFameOrder.map((id) => roster.fighters.find((f) => f.id === id)) : [];
+    const list = roster ? roster.fighterWallOrder.map((id) => roster.fighters.find((f) => f.id === id)) : [];
     for (const f of list) jobs.push(loadImg(new URL("../" + f.photo, import.meta.url).href).then((im) => { images.faces[f.id] = im; }));
     await wait(Promise.all(jobs), 6000);
     textures.ring = ringTexture();
     textures.screen = screenTexture();
-    if (list.length) textures.rof = ringOfFameTexture(list, roster.countries);
+    if (list.length) textures.wall = fighterWallTexture(list, roster.countries);
     defineSections();
     render();
     renderSections();

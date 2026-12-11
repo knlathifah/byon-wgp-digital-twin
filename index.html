@@ -6,7 +6,7 @@
 <title>BYON World Grand Prix 2026 — Venue Digital Twin</title>
 <meta name="description" content="A 3D digital twin of Indonesia Arena for BYON World Grand Prix 2026: venue layout, view from any seat, exit times, all 16 fighters, the bracket and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
 <meta property="og:title" content="BYON World Grand Prix 2026 — Venue Digital Twin" />
-<meta property="og:description" content="Indonesia Arena in 3D: seating bowl, ring, view from your seat, exit times, the 61 kg and 67 kg brackets, the Ring of Fame and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
+<meta property="og:description" content="Indonesia Arena in 3D: seating bowl, ring, view from your seat, exit times, the 61 kg and 67 kg brackets, the Fighter Wall and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
 <meta property="og:image" content="./assets/brand/byon-wgp-logo.jpg" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='5' width='22' height='22' rx='3' fill='%23e0182d'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://js.arcgis.com" crossorigin />
@@ -32,7 +32,7 @@
     <p class="subtitle">Indonesia Arena · Saturday 12 December 2026 · 7 PM WIB</p>
     <p class="lede">
       16 fighters, two weight classes, one night. Explore the arena in 3D: the venue layout, the view from any seat,
-      exit times, the bracket, the Ring of Fame, and a fight you can play, all running in the browser on ArcGIS Maps SDK for JavaScript.
+      exit times, the bracket, the Fighter Wall, and a fight you can play, all running in the browser on ArcGIS Maps SDK for JavaScript.
     </p>
     <div class="loadbar" role="progressbar" aria-label="Loading the scene"><span id="loadfill" class="loadbar__fill"></span></div>
     <p id="loadmsg" class="loadmsg">Loading…</p>
@@ -110,8 +110,8 @@
 
     <!-- FIGHTERS -->
     <section class="pane" id="pane-fighters" role="tabpanel" hidden>
-      <div class="rof-head"><h3>Ring of Fame</h3><button type="button" class="linkbtn" id="rofGo">See it in 3D ›</button></div>
-      <div id="rof" class="rof" aria-label="Ring of Fame, in banner order"></div>
+      <div class="fwall-head"><h3>Fighter Wall</h3><button type="button" class="linkbtn" id="fwallGo">See it in 3D ›</button></div>
+      <div id="fwall" class="fwall" aria-label="Fighter Wall, in banner order"></div>
       <div class="seg" id="rosterSwitch" role="group" aria-label="Filter by weight class">
         <button type="button" data-div="all" aria-pressed="true">All (16)</button>
         <button type="button" data-div="61" aria-pressed="false">61 kg</button>
@@ -318,7 +318,7 @@
   <ol class="how">
     <li><b>The venue on the map.</b> Esri World Imagery, World Elevation and the OpenStreetMap 3D Buildings layer. The OSM block for Indonesia Arena is filtered out with a <code>SceneFilter</code> (disjoint) so the arena model replaces it.</li>
     <li><b>A facade from the real footprint.</b> The walls follow the Indonesia Arena polygon in OpenStreetMap (way 29203124, about 148 × 118 m). The domed roof, building height and interior are modelled.</li>
-    <li><b>Procedural meshes.</b> 44 stepped seating sections, 5 ringside blocks, a 7.3 m ring with the event logo, a lighting truss, a centre-hung screen, the walkout runway and the Ring of Fame banner, all built with <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Emissive materials light up at night.</li>
+    <li><b>Procedural meshes.</b> 44 stepped seating sections, 5 ringside blocks, a 7.3 m ring with the event logo, a lighting truss, a centre-hung screen, the walkout runway and the Fighter Wall banner, all built with <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Emissive materials light up at night.</li>
     <li><b>View score.</b> For each row: the sight distance to the centre of the ring and the angle down to the canvas. Score = 75% distance (full at ≤ 8 m, zero at ≥ 80 m) + 25% angle (ideal 8–30°).</li>
     <li><b>Exit time.</b> Seats in each section ÷ (exit width × flow rate) plus walking time to the nearest gate. Flow rates follow stadium safety planning practice (about 79 people per metre per minute on stairs, 109 on the level); the 8-minute benchmark is the usual planning target. Exits and gates are modelled, not surveyed.</li>
     <li><b>Playable fight.</b> Jointed fighters posed every frame with two-bone inverse kinematics on <code>MeshTransform</code>; a combat model with range, stamina, guard, slips, counters, knockdowns and scorecards.</li>

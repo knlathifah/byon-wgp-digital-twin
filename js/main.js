@@ -30,7 +30,7 @@ const [Map, SceneView, Basemap, TileLayer, SceneLayer, SceneFilter, GraphicsLaye
 ].map(load));
 const { makeFrame, inside } = await import("./geo.js");
 const reactiveUtils = await import(`${SDK}/core/reactiveUtils.js`);
-const { createArena, RING, ROF, EGRESS } = await import("./arena.js");
+const { createArena, RING, WALL, EGRESS } = await import("./arena.js");
 const { createFight } = await import("./fight.js");
 
 progress(22, "Loading event and fighter data…");
@@ -102,7 +102,7 @@ const frame = makeFrame(ARENA.lon, ARENA.lat, z0, ARENA.rotation);
   osmBuildings.filter = new SceneFilter({ geometries: [{ type: "polygon", rings: [ring], spatialReference: { wkid: 4326 } }], spatialRelationship: "disjoint" });
 }
 
-progress(56, "Building Indonesia Arena: facade, roof, 44 seating sections, Ring of Fame…");
+progress(56, "Building Indonesia Arena: facade, roof, 44 seating sections, Fighter Wall…");
 const arena = createArena({ frame, footprintLonLat: CTX.arenaFootprint, layer: arenaLayer, Graphic, roster: ROSTER });
 await arena.init();
 const arenaLV = await view.whenLayerView(arenaLayer);
@@ -139,7 +139,7 @@ progress(70, "Rigging the fighters…");
 const fight = createFight({ frame, layer: fighterLayer, trailLayer, Graphic, view });
 
 /* ------------------------------------------------------------------ */
-/* 3. Context: landmarks, transit, access lines, Ring of Fame          */
+/* 3. Context: landmarks, transit, access lines, Fighter Wall           */
 /* ------------------------------------------------------------------ */
 const haversine = (a, b) => {
   const R = 6371008.8, r = Math.PI / 180;
@@ -174,8 +174,8 @@ for (const l of CTX.landmarks) {
 }
 contextLayer.add(new Graphic({ geometry: new Point({ longitude: ARENA.lon, latitude: ARENA.lat, z: 46 }), symbol: labelSymbol("Indonesia Arena", [225, 18, 38], 13) }));
 {
-  const [lon, lat] = frame.lonlat((ROF.u0 + ROF.u1) / 2, ROF.v - 1);
-  contextLayer.add(new Graphic({ geometry: new Point({ longitude: lon, latitude: lat, z: 4 }), symbol: { ...labelSymbol("Ring of Fame", [212, 167, 44], 11), verticalOffset: { screenLength: 30, maxWorldLength: 60, minWorldLength: 4 } }, attributes: { kind: "rof" } }));
+  const [lon, lat] = frame.lonlat((WALL.u0 + WALL.u1) / 2, WALL.v - 1);
+  contextLayer.add(new Graphic({ geometry: new Point({ longitude: lon, latitude: lat, z: 4 }), symbol: { ...labelSymbol("Fighter Wall", [212, 167, 44], 11), verticalOffset: { screenLength: 30, maxWorldLength: 60, minWorldLength: 4 } }, attributes: { kind: "fighterWall" } }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -256,7 +256,7 @@ const camAt = (pu, pv, pz, tu, tv, tz, fov = 55) => new Camera({ position: frame
 const VIEWS = [
   { id: "gbk", name: "GBK Senayan", note: "Indonesia Arena beside the main stadium and the MRT line", roof: "solid", cam: () => camAt(520, -980, 560, 90, -180, 0, 55) },
   { id: "exterior", name: "Indonesia Arena", note: "Facade follows the OpenStreetMap footprint", roof: "solid", cam: () => camAt(285, -320, 165, 0, 0, 14) },
-  { id: "rof", name: "Ring of Fame", note: "The 16 contenders on the banner outside the arena, in banner order (position approximate)", roof: "solid", cam: () => camAt(0, ROF.v - 27, 4.4, 0, ROF.v, 1.7, 62) },
+  { id: "wall", name: "Fighter Wall", note: "The 16 contenders on the banner outside the arena, in banner order (position approximate)", roof: "solid", cam: () => camAt(0, WALL.v - 27, 4.4, 0, WALL.v, 1.7, 62) },
   { id: "cutaway", name: "Cutaway (x-ray)", note: "Transparent roof: seating bowl, ring and rig", roof: "xray", cam: () => camAt(95, -105, 85, 0, 0, 4) },
   { id: "plan", name: "Plan view", note: "Floor layout: ring, ringside, walkout runway", roof: "off", cam: () => new Camera({ position: frame.point(0, 0, 150), heading: frame.heading(0, 0, 0, 1), tilt: 0.5, fov: 55 }) },
   { id: "upper", name: "Upper bowl", note: "View from the middle row of section 213", roof: "solid", cam: () => seatCamera(arena.sections.find((s) => s.id === "213")) },
@@ -371,23 +371,23 @@ $("#bracket").addEventListener("click", (e) => {
 });
 renderBracket();
 
-// Ring of Fame strip, in banner order (61 kg left of the logo, 67 kg right of it)
+// Fighter Wall strip, in banner order (61 kg left of the logo, 67 kg right of it)
 {
-  const order = ROSTER.ringOfFameOrder;
+  const order = ROSTER.fighterWallOrder;
   const tile = (f) => {
     const cols = ROSTER.countries[f.country].colors;
     const stripes = cols.map((col, i, a) => `${col} ${(i / a.length) * 100}% ${((i + 1) / a.length) * 100}%`).join(",");
     return `<button type="button" data-fighter="${f.id}" title="${esc(f.name)} · ${esc(ROSTER.countries[f.country].name)} · ${f.division} kg"><i style="background:linear-gradient(180deg,${stripes})"></i><img src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy" /><span>${esc(shortName(f))}</span></button>`;
   };
   const half = order.length / 2;
-  $("#rof").innerHTML = order.slice(0, half).map((id) => tile(FIGHTERS[id])).join("")
-    + `<button type="button" class="rof-logo" data-view="rof" title="See the Ring of Fame in 3D"><img src="./assets/brand/byon-wgp-logo-ring.webp" alt="BYON World Grand Prix" /></button>`
+  $("#fwall").innerHTML = order.slice(0, half).map((id) => tile(FIGHTERS[id])).join("")
+    + `<button type="button" class="fwall-logo" data-view="wall" title="See the Fighter Wall in 3D"><img src="./assets/brand/byon-wgp-logo-ring.webp" alt="BYON World Grand Prix" /></button>`
     + order.slice(half).map((id) => tile(FIGHTERS[id])).join("");
-  $("#rof").addEventListener("click", (e) => {
+  $("#fwall").addEventListener("click", (e) => {
     const f = e.target.closest("[data-fighter]"); if (f) { showFighter(f.dataset.fighter); return; }
-    if (e.target.closest("[data-view]")) goView("rof");
+    if (e.target.closest("[data-view]")) goView("wall");
   });
-  $("#rofGo").addEventListener("click", () => goView("rof"));
+  $("#fwallGo").addEventListener("click", () => goView("wall"));
 }
 
 let rosterDiv = "all";
@@ -670,7 +670,7 @@ view.on("click", async (e) => {
   const k = g.attributes.kind;
   if (k === "section") { highlightOn = true; seatIdx = ORDER.findIndex((s) => s.id === g.attributes.id); renderSeat(); openTab("seat"); }
   else if (["ring", "canvas"].includes(k)) openTab("bracket");
-  else if (k === "ringOfFame" || k === "rof") openTab("fighters");
+  else if (k === "fighterWall") openTab("fighters");
 });
 
 /* ------------------------------------------------------------------ */

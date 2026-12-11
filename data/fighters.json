@@ -1,7 +1,7 @@
 {
  "meta": {
   "updated": "2026-12-11",
-  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Portraits are cropped from the event's Ring of Fame banner photos, in banner order."
+  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Portraits are cropped from the event's Fighter Wall banner photos, in banner order."
  },
  "countries": {
   "INA": {
@@ -148,7 +148,7 @@
     "hairStyle": "curly"
    },
    "photo": "assets/fighters/putra-abdullah.jpg",
-   "ringOfFame": 7
+   "fighterWall": 7
   },
   {
    "id": "nelson-julianto",
@@ -172,7 +172,7 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/nelson-julianto.jpg",
-   "ringOfFame": 5
+   "fighterWall": 5
   },
   {
    "id": "umar-al-matin",
@@ -196,7 +196,7 @@
     "hairStyle": "curly"
    },
    "photo": "assets/fighters/umar-al-matin.jpg",
-   "ringOfFame": 3
+   "fighterWall": 3
   },
   {
    "id": "kkcal",
@@ -220,7 +220,7 @@
     "hairStyle": "swept"
    },
    "photo": "assets/fighters/kkcal.jpg",
-   "ringOfFame": 0
+   "fighterWall": 0
   },
   {
    "id": "remi-parra",
@@ -247,7 +247,7 @@
     "beardColor": "#121010"
    },
    "photo": "assets/fighters/remi-parra.jpg",
-   "ringOfFame": 6
+   "fighterWall": 6
   },
   {
    "id": "aaron-clarke",
@@ -273,7 +273,7 @@
     "beardColor": "#a4441f"
    },
    "photo": "assets/fighters/aaron-clarke.jpg",
-   "ringOfFame": 4
+   "fighterWall": 4
   },
   {
    "id": "meven-jourdain",
@@ -299,7 +299,7 @@
     "beardColor": "#3a2a20"
    },
    "photo": "assets/fighters/meven-jourdain.jpg",
-   "ringOfFame": 1
+   "fighterWall": 1
   },
   {
    "id": "omer-cavgin",
@@ -324,7 +324,7 @@
     "beardColor": "#24170f"
    },
    "photo": "assets/fighters/omer-cavgin.jpg",
-   "ringOfFame": 2
+   "fighterWall": 2
   },
   {
    "id": "ammarul-shafiq",
@@ -348,7 +348,7 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/ammarul-shafiq.jpg",
-   "ringOfFame": 8
+   "fighterWall": 8
   },
   {
    "id": "iman-rakib",
@@ -372,7 +372,7 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/iman-rakib.jpg",
-   "ringOfFame": 15
+   "fighterWall": 15
   },
   {
    "id": "aditya-armadani",
@@ -395,7 +395,7 @@
     "hairStyle": "buzz"
    },
    "photo": "assets/fighters/aditya-armadani.jpg",
-   "ringOfFame": 13
+   "fighterWall": 13
   },
   {
    "id": "haris-sofyan",
@@ -419,7 +419,7 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/haris-sofyan.jpg",
-   "ringOfFame": 10
+   "fighterWall": 10
   },
   {
    "id": "sajad-sattari",
@@ -446,7 +446,7 @@
     "beardColor": "#1b1410"
    },
    "photo": "assets/fighters/sajad-sattari.jpg",
-   "ringOfFame": 9
+   "fighterWall": 9
   },
   {
    "id": "bashir-mazreavi",
@@ -470,7 +470,7 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/bashir-mazreavi.jpg",
-   "ringOfFame": 12
+   "fighterWall": 12
   },
   {
    "id": "amin-guliyev",
@@ -494,7 +494,7 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/amin-guliyev.jpg",
-   "ringOfFame": 14
+   "fighterWall": 14
   },
   {
    "id": "yusuf-polat",
@@ -517,10 +517,10 @@
     "hairStyle": "short"
    },
    "photo": "assets/fighters/yusuf-polat.jpg",
-   "ringOfFame": 11
+   "fighterWall": 11
   }
  ],
- "ringOfFameOrder": [
+ "fighterWallOrder": [
   "kkcal",
   "meven-jourdain",
   "omer-cavgin",
