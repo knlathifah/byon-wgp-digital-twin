@@ -821,13 +821,9 @@ $("#accessTable").innerHTML = `<thead><tr><th>Transit stop</th><th>Straight line
 $("#seatTotal").textContent = fmt(Math.round(arena.seatTotal / 100) * 100);
 
 /* ------------------------------------------------------------------ */
-/* 11. About modal, intro                                              */
+/* 11. Intro                                                          */
 /* ------------------------------------------------------------------ */
 $$(".sdk-ver").forEach((el) => { el.textContent = SDK_VERSION; });
-const about = $("#about");
-$("#btnAbout").addEventListener("click", () => about.showModal());
-$("#aboutClose").addEventListener("click", () => about.close());
-about.addEventListener("click", (e) => { if (e.target === about) about.close(); });
 
 reactiveUtils.watch(() => view.camera, updateLighting);
 applyTime();
