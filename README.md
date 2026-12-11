@@ -12,7 +12,7 @@ A 3D digital twin of **Indonesia Arena (GBK Senayan, Jakarta)** set up for
 |---|---|
 | **Venue in context** | Indonesia Arena on Esri World Imagery and World Elevation, with OpenStreetMap 3D Buildings around it. The OSM block of the arena is filtered out and replaced by a procedural model on the real OSM footprint. |
 | **Arena model** | Facade, domed roof, 90 stepped seating blocks in the official ticket categories, a 7.3 m ring with the event logo, lighting truss, centre-hung screen and walkout runway. Day/night lighting; house lights switch on when you step inside. |
-| **Fighter Wall** | The 16 contenders on the banner outside the arena, in the banner's exact order, in 3D and as a strip in the Fighters tab. Panels follow the real banner: tall arch, flag on top, portrait, name running up the panel, with a light sheen and a waving flag (faces are never reshaped). |
+| **Fighter Wall** | The 16 contenders on the banner outside the arena, in the banner's exact order, in 3D and as a strip in the Fighters tab. Panels follow the real banner: tall arch, flag on top, the fighter, name running up the panel, with a light sheen and a waving flag. |
 | **Views** | GBK Senayan, the arena, Fighter Wall, cutaway, plan, upper bowl, ringside, broadcast camera, walkout tunnel, transit access. |
 | **Seats** | Ticket categories from the official seat map (VVIP Ringside, VIP, CAT 1–5, VIP Lounge, Sky Box) on a clickable seat map. Sit in any section to see the ring from there, with distance, eye height, viewing angle, a view score, a line-of-sight test and an estimated exit time. Colour the stands by ticket category, crowd, view score or exit time. |
 | **Fight** | A playable bout for every quarter-final under the UCC Kickstriking rules used by BYON: you vs AI, or AI vs AI. Every technique has a left and a right version: straights, hooks, uppercuts, body shots, slicing elbows, knees, push kick, low kicks, calf kicks, body kicks, head kicks, plus the flying knee, spinning backfist, spinning elbow and spinning head kick. Strikes are aimed at real targets on the opponent (head, chin, solar plexus, ribs, thigh, calf) and land only if the glove, elbow, knee or shin reaches them. Block, slip and catch a kick (one strike, then release). 10-9 rounds with no 10-10, 10-8 for a knockdown, TKO for three knockdowns in a round or four in the fight, and a Judgement Round instead of a draw. Live analytics: accuracy, power strikes, advanced techniques, damage, ring-centre control, pressure, distance moved. |
@@ -51,12 +51,12 @@ js/arena.js           Procedural Indonesia Arena, ring and screen textures, Figh
 js/rig.js             Pose maths (no SDK): technique table, stance and strikes, IK, target points, contact test
 js/fight.js           Fighter meshes, UCC rules and scoring, combat model, AI, cameras, walkouts
 js/flags.js           Simplified national flags (SVG and canvas) for the Fighter Wall
+js/avatar.js          Pixel-art fighter avatars (full-body stance sprites) generated from each fighter's look
 js/geo.js             Local arena frame + mesh builder
 data/event.json       Event facts + sources
 data/fighters.json    16 fighters, countries, bracket, style profiles, looks, Fighter Wall order
 data/context.json     OSM footprints, transit stops, GBK landmarks
 assets/brand/         Event logo (ring version with the flag ring removed)
-assets/fighters/      Portraits cropped from the Fighter Wall banner (67 kg re-cropped and perspective-rectified)
 ```
 
 ## Measured vs modelled

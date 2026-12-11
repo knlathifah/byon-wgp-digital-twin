@@ -1,7 +1,7 @@
 {
  "meta": {
   "updated": "2026-12-11",
-  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Portraits are cropped from the event's Fighter Wall banner photos, in banner order; the 67 kg portraits were re-cropped from sharper banner photos and rectified for perspective (straightened, not reshaped)."
+  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Fighters are shown as pixel-art avatars generated from the look fields (skin, hair, beard); they are illustrations, not likenesses."
  },
  "countries": {
   "INA": {
@@ -147,7 +147,6 @@
     "hair": "#15110f",
     "hairStyle": "curly"
    },
-   "photo": "assets/fighters/putra-abdullah.jpg",
    "fighterWall": 7
   },
   {
@@ -171,7 +170,6 @@
     "hair": "#0f0d0c",
     "hairStyle": "short"
    },
-   "photo": "assets/fighters/nelson-julianto.jpg",
    "fighterWall": 5
   },
   {
@@ -195,7 +193,6 @@
     "hair": "#d9c48f",
     "hairStyle": "curly"
    },
-   "photo": "assets/fighters/umar-al-matin.jpg",
    "fighterWall": 3
   },
   {
@@ -219,7 +216,6 @@
     "hair": "#141210",
     "hairStyle": "swept"
    },
-   "photo": "assets/fighters/kkcal.jpg",
    "fighterWall": 0
   },
   {
@@ -246,7 +242,6 @@
     "beard": true,
     "beardColor": "#121010"
    },
-   "photo": "assets/fighters/remi-parra.jpg",
    "fighterWall": 6
   },
   {
@@ -272,7 +267,6 @@
     "beard": true,
     "beardColor": "#a4441f"
    },
-   "photo": "assets/fighters/aaron-clarke.jpg",
    "fighterWall": 4
   },
   {
@@ -298,7 +292,6 @@
     "beard": true,
     "beardColor": "#3a2a20"
    },
-   "photo": "assets/fighters/meven-jourdain.jpg",
    "fighterWall": 1
   },
   {
@@ -323,7 +316,6 @@
     "beard": true,
     "beardColor": "#24170f"
    },
-   "photo": "assets/fighters/omer-cavgin.jpg",
    "fighterWall": 2
   },
   {
@@ -347,7 +339,6 @@
     "hair": "#141110",
     "hairStyle": "short"
    },
-   "photo": "assets/fighters/ammarul-shafiq.jpg",
    "fighterWall": 8
   },
   {
@@ -371,7 +362,6 @@
     "hair": "#141110",
     "hairStyle": "swept"
    },
-   "photo": "assets/fighters/iman-rakib.jpg",
    "fighterWall": 15
   },
   {
@@ -394,7 +384,6 @@
     "hair": "#141110",
     "hairStyle": "buzz"
    },
-   "photo": "assets/fighters/aditya-armadani.jpg",
    "fighterWall": 13
   },
   {
@@ -418,7 +407,6 @@
     "hair": "#141110",
     "hairStyle": "short"
    },
-   "photo": "assets/fighters/haris-sofyan.jpg",
    "fighterWall": 10
   },
   {
@@ -445,7 +433,6 @@
     "beard": true,
     "beardColor": "#1b1410"
    },
-   "photo": "assets/fighters/sajad-sattari.jpg",
    "fighterWall": 9
   },
   {
@@ -469,7 +456,6 @@
     "hair": "#141110",
     "hairStyle": "curly"
    },
-   "photo": "assets/fighters/bashir-mazreavi.jpg",
    "fighterWall": 12
   },
   {
@@ -493,7 +479,6 @@
     "hair": "#1d1612",
     "hairStyle": "swept"
    },
-   "photo": "assets/fighters/amin-guliyev.jpg",
    "fighterWall": 14
   },
   {
@@ -516,7 +501,6 @@
     "hair": "#1a1411",
     "hairStyle": "short"
    },
-   "photo": "assets/fighters/yusuf-polat.jpg",
    "fighterWall": 11
   }
  ],

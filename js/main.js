@@ -32,6 +32,7 @@ const { makeFrame, inside } = await import("./geo.js");
 const reactiveUtils = await import(`${SDK}/core/reactiveUtils.js`);
 const { createArena, RING, WALL, EGRESS, CATS, CAT_ORDER } = await import("./arena.js");
 const { flagSVG } = await import("./flags.js");
+const { spriteURL } = await import("./avatar.js");
 const { createFight, MOVES } = await import("./fight.js");
 
 progress(22, "Loading event and fighter data…");
@@ -347,12 +348,12 @@ $("#sources").innerHTML = EVENT.sources.map((s) => `<li><a href="${esc(s.url)}" 
 /* ---------- Bracket + fighters ---------- */
 const countryChip = (code) => {
   const c = ROSTER.countries[code];
-  const stripes = c.colors.map((col, i, a) => `${col} ${(i / a.length) * 100}% ${((i + 1) / a.length) * 100}%`).join(",");
-  return `<span class="cc" title="${esc(c.name)}"><i style="background:linear-gradient(90deg,${stripes})"></i>${esc(code)}</span>`;
+  return `<span class="cc" title="${esc(c.name)}"><i>${flagSVG(code, c.colors)}</i>${esc(code)}</span>`;
 };
-const avatar = (f, size = "") => {
+/** Pixel-art avatar, cropped to the head (gloves in the corner colour when known). */
+const avatar = (f, size = "", corner = null) => {
   const c = ROSTER.countries[f.country].colors;
-  return `<span class="av photo ${size}" style="--a:${c[0]};--b:${c[1] ?? c[0]};background-image:url('${esc(f.photo)}')" aria-hidden="true"></span>`;
+  return `<span class="av photo sprite ${size}" style="--a:${c[0]};--b:${c[1] ?? c[0]};background-image:url('${spriteURL(f, corner)}')" aria-hidden="true"></span>`;
 };
 let bracketDiv = "61";
 function renderBracket() {
@@ -362,8 +363,8 @@ function renderBracket() {
     const r = FIGHTERS[q.red], b = FIGHTERS[q.blue];
     return `<article class="bout" data-bout="${q.id}">
       <header><span>Quarter-final ${i + 1}</span><span class="side">Bracket ${q.side}</span></header>
-      <button type="button" class="corner red" data-fighter="${r.id}">${avatar(r)}<span class="nm">${esc(r.name)}</span>${countryChip(r.country)}</button>
-      <button type="button" class="corner blue" data-fighter="${b.id}">${avatar(b)}<span class="nm">${esc(b.name)}</span>${countryChip(b.country)}</button>
+      <button type="button" class="corner red" data-fighter="${r.id}">${avatar(r, "", "red")}<span class="nm">${esc(r.name)}</span>${countryChip(r.country)}</button>
+      <button type="button" class="corner blue" data-fighter="${b.id}">${avatar(b, "", "blue")}<span class="nm">${esc(b.name)}</span>${countryChip(b.country)}</button>
       <footer><button type="button" class="sim" data-sim="${q.id}">Fight it in the 3D ring</button></footer>
     </article>`;
   }).join("");
@@ -385,7 +386,7 @@ $("#bracket").addEventListener("click", (e) => {
 renderBracket();
 
 // Fighter Wall strip, in banner order (61 kg left of the logo, 67 kg right of it).
-// Cards follow the banner: tall arch, flag on top, portrait, name running up the card.
+// Cards follow the banner: tall arch, flag on top, the fighter (pixel-art avatar), name running up the card.
 {
   const order = ROSTER.fighterWallOrder;
   const nameLines = (f) => {
@@ -394,7 +395,7 @@ renderBracket();
   };
   const tile = (f, i) => `<button type="button" class="fw-card" data-fighter="${f.id}" style="--i:${i}" title="${esc(f.name)} · ${esc(ROSTER.countries[f.country].name)} · ${f.division} kg">
       <span class="fw-flag">${flagSVG(f.country, ROSTER.countries[f.country].colors)}</span>
-      <img class="fw-photo" src="${esc(f.photo)}" alt="${esc(f.name)}" loading="lazy" />
+      <img class="fw-sprite" src="${spriteURL(f)}" alt="${esc(f.name)}, pixel-art avatar" />
       <span class="fw-name">${nameLines(f).map((l) => `<b>${esc(l)}</b>`).join("")}</span>
       <span class="fw-sheen" aria-hidden="true"></span>
     </button>`;
@@ -429,7 +430,7 @@ function showFighter(id) {
   $("#fighterDetail").hidden = false;
   $("#fighterDetail").innerHTML = `
     <button type="button" class="back" id="fdBack">‹ All fighters</button>
-    <div class="fd-head ${corner}">${avatar(f, "lg")}<div><h3>${esc(f.name)}</h3>
+    <div class="fd-head ${corner}"><span class="fd-sprite"><img src="${spriteURL(f, corner)}" alt="${esc(f.name)}, pixel-art avatar" /></span><div><h3>${esc(f.name)}</h3>
       ${f.nickname ? `<p class="nick">“${esc(f.nickname)}”</p>` : ""}
       <p>${countryChip(f.country)} ${esc(ROSTER.countries[f.country].name)} · ${esc(f.division)} kg</p></div></div>
     <p class="tag">${esc(f.tag)}</p>
@@ -492,7 +493,7 @@ function startFight() {
   fight.load(b, s.red, s.blue, { mode: simMode, roundLen: Number($("#simLen").value), difficulty: $("#simDiff").value, speed: Number($("#simSpeed").value) });
   fight.setCamera("broadcast"); syncCamButtons();
   $("#game").hidden = false; $("#pad").hidden = simMode !== "play";
-  $("#gRedImg").src = s.red.photo; $("#gBlueImg").src = s.blue.photo;
+  $("#gRedImg").style.backgroundImage = `url('${spriteURL(s.red, "red")}')`; $("#gBlueImg").style.backgroundImage = `url('${spriteURL(s.blue, "blue")}')`;
   $("#gRedName").textContent = shortName(s.red); $("#gBlueName").textContent = shortName(s.blue);
   $("#gRedTag").textContent = `${simMode === "play" ? "YOU · " : ""}${ROSTER.countries[s.red.country].name}`;
   $("#gBlueTag").textContent = `${simMode === "play" ? "AI · " : ""}${ROSTER.countries[s.blue.country].name}`;

@@ -14,6 +14,7 @@
  */
 import { MeshBuilder, rayRadius, mix, rng, DEG } from "./geo.js";
 import { drawFlag } from "./flags.js";
+import { drawSprite } from "./avatar.js";
 
 export const RING = {
   half: 3.65,      // platform 7.3 m square
@@ -456,14 +457,10 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       const g = x.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, "#241d0c"); g.addColorStop(0.4, "#3d3112"); g.addColorStop(0.75, "#7a5f1c"); g.addColorStop(1, "#b9912c");
       arch(px, py, pw, ph); x.fillStyle = g; x.fill();
       x.save(); arch(px, py, pw, ph); x.clip();
-      // portrait under the flag, fading into the gold
-      const img = images.faces[f.id];
-      if (img) {
-        const iw = pw, ih = (iw * img.height) / img.width, iy = py + pw * 0.62;
-        x.drawImage(img, px, iy, iw, ih);
-        const fade = x.createLinearGradient(0, iy + ih * 0.6, 0, iy + ih); fade.addColorStop(0, "rgba(61,49,18,0)"); fade.addColorStop(1, "rgba(80,63,22,1)");
-        x.fillStyle = fade; x.fillRect(px, iy + ih * 0.6, iw, ih * 0.4 + 1);
-      }
+      // pixel-art fighter under the flag, with a shadow at its feet
+      const sw = pw * 1.12, sh = sw * 1.5, sx = px + (pw - sw) / 2 + pw * 0.04, sy = py + pw * 0.56;
+      x.fillStyle = "rgba(0,0,0,0.35)"; x.beginPath(); x.ellipse(px + pw / 2, sy + sh * 0.965, pw * 0.36, pw * 0.05, 0, 0, Math.PI * 2); x.fill();
+      drawSprite(x, f, sx, sy, sw, sh);
       // arena outline at the foot of the panel
       x.strokeStyle = "rgba(240,207,106,0.45)"; x.lineWidth = 3;
       const bx = px + pw * 0.15, bw = pw * 0.7, by = py + ph - 16;
@@ -478,9 +475,9 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       // name, reading bottom to top, two lines like the banner
       const parts = (f.id === "kkcal" ? "KKCAL" : f.name.toUpperCase()).split(" ");
       const lines = parts.length > 1 ? [parts.slice(0, -1).join(" "), parts[parts.length - 1]] : [parts[0]];
-      x.save(); x.translate(px + pw / 2, py + ph - 70); x.rotate(-Math.PI / 2);
+      x.save(); x.translate(px + pw / 2, py + ph - 34); x.rotate(-Math.PI / 2);
       x.fillStyle = "#fff"; x.textAlign = "left"; x.textBaseline = "middle"; x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 6;
-      const fs = Math.round(pw * 0.27), maxLen = ph * 0.42;
+      const fs = Math.round(pw * 0.24), maxLen = ph * 0.3;
       x.font = `700 ${fs}px ${DISPLAY}`;
       lines.forEach((l, k) => x.fillText(l, 0, (k - (lines.length - 1) / 2) * fs * 1.02, maxLen));
       x.restore();
@@ -620,7 +617,6 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     const jobs = [loadImg(base + "brand/byon-wgp-logo-ring.webp").then((im) => { images.ringLogo = im; }),
       loadImg(base + "brand/byon-wgp-logo-full-720.webp").then((im) => { images.fullLogo = im; })];
     const list = roster ? roster.fighterWallOrder.map((id) => roster.fighters.find((f) => f.id === id)) : [];
-    for (const f of list) jobs.push(loadImg(new URL("../" + f.photo, import.meta.url).href).then((im) => { images.faces[f.id] = im; }));
     await wait(Promise.all(jobs), 6000);
     textures.ring = ringTexture();
     textures.screen = screenTexture();
