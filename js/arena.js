@@ -10,8 +10,7 @@
  *    map: VVIP Ringside and VIP on the floor, CAT 1 (front rows), CAT 2
  *    (centre) and CAT 3 along the long sides of the lower tier, CAT 4 at its
  *    ends, Sky Box and VIP Lounge (corners) at the front of the upper tier,
- *    CAT 5 behind them. Early Entry is the west end (the walkout side) of
- *    CAT 3, CAT 4 and CAT 5. Section boundaries are modelled, not surveyed.
+ *    CAT 5 behind them. Section boundaries are modelled, not surveyed.
  */
 import { MeshBuilder, rayRadius, mix, rng, DEG } from "./geo.js";
 import { drawFlag } from "./flags.js";
@@ -121,12 +120,11 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     for (let i = 0; i < LOWER.sections; i++) {
       const a0 = TUNNEL.to + i * lw, a1 = a0 + lw, mid = n360((a0 + a1) / 2), id = String(101 + i);
       const side = between(mid, 35, 145) || between(mid, 215, 325);
-      const west = between(mid, 90, 270);
       if (side) {
         const centre = Math.abs(mid - 90) <= 22 || Math.abs(mid - 270) <= 22;
         sections.push({ id: id + "F", sec: id, tier: "lower", a0, a1, row0: 0, row1: CAT1_ROWS, cat: "cat1" });
-        sections.push({ id, sec: id, tier: "lower", a0, a1, row0: CAT1_ROWS, row1: LOWER.rows, cat: centre ? "cat2" : "cat3", early: !centre && west });
-      } else sections.push({ id, sec: id, tier: "lower", a0, a1, row0: 0, row1: LOWER.rows, cat: "cat4", early: west });
+        sections.push({ id, sec: id, tier: "lower", a0, a1, row0: CAT1_ROWS, row1: LOWER.rows, cat: centre ? "cat2" : "cat3" });
+      } else sections.push({ id, sec: id, tier: "lower", a0, a1, row0: 0, row1: LOWER.rows, cat: "cat4" });
     }
     // upper tier: Sky Box along the sides and ends, VIP Lounge in the corners, CAT 5 behind
     const uw = 360 / UPPER.sections, start = 180 + uw / 2;
@@ -134,7 +132,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       const a0 = start + i * uw, a1 = a0 + uw, mid = n360((a0 + a1) / 2), id = String(201 + i);
       const corner = between(mid, 20, 50) || between(mid, 130, 160) || between(mid, 200, 230) || between(mid, 310, 340);
       sections.push({ id: id + "F", sec: id, tier: "upper", a0, a1, row0: 0, row1: SKY_ROWS, cat: corner ? "lounge" : "sky" });
-      sections.push({ id, sec: id, tier: "upper", a0, a1, row0: SKY_ROWS, row1: UPPER.rows, cat: "cat5", early: between(mid, 135, 225) });
+      sections.push({ id, sec: id, tier: "upper", a0, a1, row0: SKY_ROWS, row1: UPPER.rows, cat: "cat5" });
     }
     // floor: VVIP Ringside around the ring, VIP beyond it (the walkout runway runs in from the west)
     const floor = [
@@ -152,7 +150,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     for (const f of floor) sections.push({ ...f, tier: "floor" });
     for (const s of sections) {
       s.catName = CATS[s.cat].name;
-      s.name ??= `${s.early ? "Early Entry " : ""}${s.catName} · Section ${s.sec}${s.cat === "cat1" || s.cat === "sky" || s.cat === "lounge" ? " (front rows)" : ""}`;
+      s.name ??= `${s.catName} · Section ${s.sec}${s.cat === "cat1" || s.cat === "sky" || s.cat === "lounge" ? " (front rows)" : ""}`;
       Object.assign(s, measureSection(s));
     }
     finishEgress();
@@ -227,7 +225,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       seats += Math.floor((rr * (s.a1 - s.a0 - 1.2) * DEG) / 0.5);
     }
     const sc = sightScore(Math.hypot(u, v), z);
-    const zone = `${s.early ? "Early Entry " : ""}${s.catName} · ${s.tier === "lower" ? "lower tier" : "upper tier"}`;
+    const zone = `${s.catName} · ${s.tier === "lower" ? "lower tier" : "upper tier"}`;
     return { rows: s.row1 - s.row0, seats, eye: [u, v, z], phi: am, ...sc, zone, ...egress(s, Math.hypot(u, v), am, seats, t) };
   }
 

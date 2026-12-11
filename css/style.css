@@ -180,7 +180,6 @@ select { background: var(--glass-2); border: 1px solid var(--line); border-radiu
 .seatmap .ringlbl { font: 700 4.4px "Barlow Condensed", sans-serif; fill: #111; text-anchor: middle; }
 .seatmap .runway { fill: #d8d8d8; }
 .seatmap .lbl { font: 700 3.4px "Barlow Condensed", sans-serif; fill: #111; text-anchor: middle; }
-.seatmap .lbl.ee { fill: #fff; font-size: 4.2px; }
 .seatlegend { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .seatlegend button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-2); font: 600 12px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.03em; }
 .seatlegend button i { width: 10px; height: 10px; border-radius: 2px; }

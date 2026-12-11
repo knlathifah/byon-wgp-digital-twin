@@ -644,18 +644,17 @@ function hideHud(delay = 0) { clearTimeout(hudTimer); hudTimer = setTimeout(() =
 /* ------------------------------------------------------------------ */
 // sections in ticket-category order (as on the official seat map), then around the bowl
 const angleOf = (s) => (s.tier === "floor" ? 0 : ((((s.a0 + s.a1) / 2) % 360) + 360) % 360);
-const ORDER = arena.sections.slice().sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat) || (a.early ? 1 : 0) - (b.early ? 1 : 0) || angleOf(a) - angleOf(b) || a.id.localeCompare(b.id));
+const ORDER = arena.sections.slice().sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat) || angleOf(a) - angleOf(b) || a.id.localeCompare(b.id));
 const angDist = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-/** Representative section for a category: a central view on the long (south) side, or the west end for Early Entry. */
-function repSection(cat, early = false) {
-  const aim = { cat1: 270, cat2: 270, cat3: early ? 238 : 302, cat4: early ? 180 : 0, lounge: 322, sky: 270, cat5: early ? 180 : 270 }[cat] ?? 270;
-  const list = ORDER.filter((s) => s.cat === cat && !!s.early === !!early);
+/** Representative section for a category: a central view on the long (south) side. */
+function repSection(cat) {
+  const aim = { cat1: 270, cat2: 270, cat3: 302, cat4: 0, lounge: 322, sky: 270, cat5: 270 }[cat] ?? 270;
+  const list = ORDER.filter((s) => s.cat === cat);
   if (list[0]?.tier === "floor") return list.find((s) => s.id.endsWith("-S")) ?? list[0];
   return list.reduce((a, s) => (angDist(angleOf(s), aim) < angDist(angleOf(a), aim) ? s : a), list[0]);
 }
 let seatIdx = ORDER.indexOf(repSection("cat2"));
-const TICKETS = [...CAT_ORDER.map((c) => [c, false]), ["cat3", true], ["cat4", true], ["cat5", true]];
-const ticketName = (cat, early) => `${early ? "Early Entry " : ""}${CATS[cat].name}`;
+const ticketName = (cat) => CATS[cat].name;
 const rgb = (c) => `rgb(${c.join(",")})`;
 // seat map: drawn from the model's own section outlines, coloured like the official map
 {
@@ -667,19 +666,18 @@ const rgb = (c) => `rgb(${c.join(",")})`;
   const H = RING.half;
   $("#seatMap").innerHTML = `<svg viewBox="0 0 ${(u1 - u0).toFixed(1)} ${(v1 - v0).toFixed(1)}" role="group" aria-label="Seat map by ticket category">
     <rect x="${(-30 - u0).toFixed(1)}" y="${(v1 - 1.4).toFixed(1)}" width="${(30 - H).toFixed(1)}" height="2.8" class="runway"/>
-    ${outs.map(({ s, pts }) => `<polygon points="${pts.map(P).join(" ")}" fill="${rgb(CATS[s.cat].color)}" data-id="${s.id}"${s.early ? ' class="early"' : ""}><title>${esc(s.name)}</title></polygon>`).join("")}
+    ${outs.map(({ s, pts }) => `<polygon points="${pts.map(P).join(" ")}" fill="${rgb(CATS[s.cat].color)}" data-id="${s.id}"><title>${esc(s.name)}</title></polygon>`).join("")}
     <rect x="${(-H - u0).toFixed(1)}" y="${(v1 - H).toFixed(1)}" width="${2 * H}" height="${2 * H}" class="ringbox"/>
     <text x="${(-u0).toFixed(1)}" y="${(v1 + 1.5).toFixed(1)}" class="ringlbl">RING</text>
     <text x="${(-19 - u0).toFixed(1)}" y="${(v1 + 1.2).toFixed(1)}" class="lbl">FIGHTER ENTRANCE</text>
-    <text x="${(-46 - u0).toFixed(1)}" y="${(v1 + 1).toFixed(1)}" class="lbl ee" transform="rotate(-90 ${(-46 - u0).toFixed(1)} ${(v1 + 1).toFixed(1)})">EARLY ENTRY</text>
   </svg>`;
-  $("#seatLegend").innerHTML = TICKETS.map(([c, e]) => `<button type="button" data-cat="${c}" data-early="${e ? 1 : 0}"><i style="background:${rgb(CATS[c].color)}"></i>${esc(ticketName(c, e))}</button>`).join("");
+  $("#seatLegend").innerHTML = CAT_ORDER.map((c) => `<button type="button" data-cat="${c}"><i style="background:${rgb(CATS[c].color)}"></i>${esc(ticketName(c))}</button>`).join("");
   $("#seatMap").addEventListener("click", (e) => { const p = e.target.closest("[data-id]"); if (!p) return; highlightOn = true; seatIdx = ORDER.findIndex((s) => s.id === p.dataset.id); renderSeat(); sitHere(); });
-  $("#seatLegend").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; highlightOn = true; seatIdx = ORDER.indexOf(repSection(b.dataset.cat, b.dataset.early === "1")); renderSeat(); sitHere(); });
+  $("#seatLegend").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; highlightOn = true; seatIdx = ORDER.indexOf(repSection(b.dataset.cat)); renderSeat(); sitHere(); });
 }
 let seatHighlight = null, losAnalysis = null;
-$("#seatSel").innerHTML = TICKETS.map(([c, e]) =>
-  `<optgroup label="${esc(ticketName(c, e))}">${ORDER.filter((s) => s.cat === c && !!s.early === e).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
+$("#seatSel").innerHTML = CAT_ORDER.map((c) =>
+  `<optgroup label="${esc(ticketName(c))}">${ORDER.filter((s) => s.cat === c).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
 {
   const over = ORDER.filter((s) => s.egress > EGRESS.target);
   const worst = ORDER.reduce((a, s) => (s.egress > a.egress ? s : a), ORDER[0]);
@@ -694,7 +692,7 @@ function renderSeat() {
   const s = ORDER[seatIdx];
   $("#seatSel").value = s.id;
   $("#seatStats").innerHTML = [
-    ["Ticket category", ticketName(s.cat, s.early)], ["Where", s.tier === "floor" ? "Arena floor" : `${s.tier === "lower" ? "Lower" : "Upper"} tier, section ${s.sec}${s.cat === "cat1" || s.cat === "sky" || s.cat === "lounge" ? ", front rows" : ""}`],
+    ["Ticket category", ticketName(s.cat)], ["Where", s.tier === "floor" ? "Arena floor" : `${s.tier === "lower" ? "Lower" : "Upper"} tier, section ${s.sec}${s.cat === "cat1" || s.cat === "sky" || s.cat === "lounge" ? ", front rows" : ""}`],
     ["Distance to ring centre", `${fmt(s.dist, 1)} m`], ["Eye height (above floor)", `${fmt(s.eye[2], 1)} m`],
     ["Viewing angle to the canvas", `${fmt(s.angle, 0)}° down`], ["View score", `${s.score} / 100`], ["Seats (model estimate)", `± ${fmt(s.seats)}`],
     ["Estimated exit time", `${fmt(s.egress, 1)} min (${fmt(s.egressFlow, 1)} queue + ${fmt(s.egressWalk, 1)} walk)`],
@@ -702,7 +700,7 @@ function renderSeat() {
   ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   $("#seatMeter").style.width = `${s.score}%`;
   $$("#seatMap [data-id]").forEach((p) => p.classList.toggle("on", p.dataset.id === s.id));
-  $$("#seatLegend [data-cat]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === s.cat && (b.dataset.early === "1") === !!s.early));
+  $$("#seatLegend [data-cat]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === s.cat));
   seatHighlight?.remove();
   seatHighlight = highlightOn ? arenaLV.highlight(s.graphic) : null;
 }
