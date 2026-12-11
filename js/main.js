@@ -233,19 +233,15 @@ async function loadWeather() {
     const w = await r.json();
     const [label, type] = WMO(w.current.weather_code);
     weatherState.live = { label, type, cloud: (w.current.cloud_cover ?? 50) / 100 };
-    $("#wxLive").innerHTML = `Now in Senayan: <b>${esc(fmt(w.current.temperature_2m, 0))}°C</b>, ${esc(label.toLowerCase())} · humidity ${esc(fmt(w.current.relative_humidity_2m))}% · wind ${esc(fmt(w.current.wind_speed_10m))} km/h`;
     const idx = w.hourly.time.indexOf("2026-12-12T12:00");
     if (idx >= 0) {
       const [fl, ft] = WMO(w.hourly.weather_code[idx]);
       weatherState.forecast = { label: fl, type: ft };
-      $("#wxFight").innerHTML = `Fight-day forecast (12 Dec): <b>${esc(fmt(w.hourly.temperature_2m[idx]))}°C</b>, ${esc(fl.toLowerCase())}, ${esc(fmt(w.hourly.precipitation_probability[idx] ?? 0))}% chance of rain`;
       $("#weatherSel option[value=forecast]").disabled = false;
-    } else {
-      $("#wxFight").textContent = "The 12 December forecast is not yet within Open-Meteo's 16-day range.";
     }
     if (["live", "forecast"].includes($("#weatherSel").value)) applyWeather();
   } catch (e) {
-    $("#wxLive").textContent = "Live weather is unavailable right now.";
+    console.warn("Live weather unavailable", e);
     console.warn("weather", e);
   }
 }
@@ -260,7 +256,7 @@ const camAt = (pu, pv, pz, tu, tv, tz, fov = 55) => new Camera({ position: frame
 const VIEWS = [
   { id: "gbk", name: "GBK Senayan", note: "Indonesia Arena beside the main stadium and the MRT line", roof: "solid", cam: () => camAt(520, -980, 560, 90, -180, 0, 55) },
   { id: "exterior", name: "Indonesia Arena", note: "Facade follows the OpenStreetMap footprint", roof: "solid", cam: () => camAt(285, -320, 165, 0, 0, 14) },
-  { id: "wall", name: "Fighter Wall", note: "The 16 contenders on the banner outside the arena, in banner order (position approximate)", roof: "solid", cam: () => camAt(0, WALL.v - 23, 3.0, 0, WALL.v, 1.6, 58) },
+  { id: "wall", name: "Fighter Wall", note: "", roof: "solid", cam: () => camAt(0, WALL.v - 23, 3.0, 0, WALL.v, 1.6, 58) },
   { id: "cutaway", name: "Cutaway (x-ray)", note: "Transparent roof: seating bowl, ring and rig", roof: "xray", cam: () => camAt(95, -105, 85, 0, 0, 4) },
   { id: "plan", name: "Plan view", note: "Floor layout: ring, ringside, walkout runway", roof: "off", cam: () => new Camera({ position: frame.point(0, 0, 150), heading: frame.heading(0, 0, 0, 1), tilt: 0.5, fov: 55 }) },
   { id: "upper", indoor: true, name: "Upper bowl", note: "View from CAT 5, section 213 (upper tier)", roof: "solid", cam: () => seatCamera(arena.sections.find((s) => s.id === "213")) },
@@ -277,7 +273,7 @@ async function goView(id, animate = true) {
   $("#roofSel").value = v.roof;
   if (v.access) { accessLayer.visible = true; $("#lyrAccess").checked = true; }
   $$("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
-  $("#viewNote").textContent = v.note;
+  $("#viewNote").textContent = v.note; $("#viewNote").hidden = !v.note;
   try { await view.goTo(v.cam(), { animate, duration: animate ? 2200 : 0, easing: "in-out-cubic" }); } catch { /* interrupted */ }
 }
 $("#views").innerHTML = VIEWS.map((v, i) => `<button type="button" data-id="${v.id}" aria-pressed="false"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(v.name)}</button>`).join("");
@@ -435,7 +431,7 @@ function showFighter(id) {
       <p>${countryChip(f.country)} ${esc(ROSTER.countries[f.country].name)} · ${esc(f.division)} kg</p></div></div>
     <p class="tag">${esc(f.tag)}</p>
     <ul class="facts">${f.facts.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-    <div class="vs"><span>Quarter-final</span><b>${esc(f.name)}</b> <i>vs</i> <b>${esc(opp.name)}</b> ${countryChip(opp.country)}<small>${corner === "red" ? "Red" : "Blue"} corner (illustrative)</small></div>
+    <div class="vs"><span>Quarter-final</span><b>${esc(f.name)}</b> <i>vs</i> <b>${esc(opp.name)}</b> ${countryChip(opp.country)}</div>
     <div class="row">
       <button type="button" class="btn primary" id="fdPlay">Fight as ${esc(shortName(f))}</button>
       <button type="button" class="btn" id="fdWalk">3D walkout</button>
