@@ -15,7 +15,6 @@ function progress(pct, msg) {
   if (msg) $("#loadmsg").textContent = msg;
 }
 $$(".credit-name").forEach((el) => { el.textContent = CREDIT.name; });
-$$(".credit-role").forEach((el) => { el.textContent = CREDIT.role; });
 
 /* ------------------------------------------------------------------ */
 /* 1. SDK + data                                                       */
