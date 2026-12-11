@@ -152,23 +152,22 @@
       </div>
       <details class="keys" open>
         <summary>Controls</summary>
-        <dl class="kv keys__list">
-          <div><dt>Move</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys (forward = towards your opponent)</dd></div>
-          <div><dt>Punches</dt><dd><kbd>J</kbd> jab · <kbd>K</kbd> cross · <kbd>L</kbd> hook · <kbd>U</kbd> uppercut</dd></div>
-          <div><dt>Kicks</dt><dd><kbd>I</kbd> high kick · <kbd>O</kbd> low kick · <kbd>P</kbd> knee</dd></div>
-          <div><dt>Defence</dt><dd>hold <kbd>Space</kbd> to block · <kbd>Shift</kbd> to slip</dd></div>
-        </dl>
-        <p class="fine">On a phone, use the on-screen pad. Press a strike while one is finishing to chain a combo.</p>
+        <dl class="kv keys__list" id="keysList"></dl>
+        <p class="fine">Every technique has a left and a right version. On a phone, use the on-screen pad and its tabs. Press a strike while one is finishing to chain a combo.</p>
       </details>
       <h4>Fight analytics</h4>
       <table id="simStats" class="stats"></table>
       <table id="simCards" class="stats cards"></table>
-      <p class="fine"><b>Game simulation, not a prediction.</b> Each strike has a range window, wind-up, stamina cost, base damage and accuracy: jabs land more often but hit softer than power shots, accuracy and power fall as stamina drops, and shots landed while the opponent is throwing count as counters. Three knockdowns in a round is a TKO; otherwise the 10-point-must scorecards decide. The AI uses each fighter's style profile (aggression, kicking, pace), not real fight data. At a real venue, positions would come from optical or wearable tracking streamed through ArcGIS Velocity.</p>
+      <p class="fine"><b>Kickstriking rules (UCC Holy Book v1.2, used by BYON Combat).</b> Allowed: punches incl. the spinning backfist; kicks to the legs, body and head; push kicks; calf kicks; knees to the head and body incl. the flying knee; slicing and spinning elbows. Not allowed, so not in the game: 12–6 and downward elbows, oblique kicks, sweeps, throws and pulling the head in a clinch. A caught kick allows one strike, then release. Rounds are scored 10-9 with no 10-10 rounds; a knockdown makes it 10-8; three knockdowns in a round or four in the fight stop it; level cards go to a Judgement Round, never a draw.</p>
+      <p class="fine"><b>Game simulation, not a prediction.</b> Every strike is aimed at a point on the opponent's body (head, chin, solar plexus, ribs, thigh, calf) and lands only if the glove, elbow, knee or shin actually reaches it, so range, footwork and slips decide what connects. Accuracy and power fall as stamina drops, counters hit harder, a guard absorbs most of a punch but not a leg kick, and advanced techniques score more when they land clean. The AI uses each fighter's style profile (aggression, kicking, pace), not real fight data. At a real venue, positions would come from optical or wearable tracking streamed through ArcGIS Velocity.</p>
     </section>
 
     <!-- SEATS -->
     <section class="pane" id="pane-seat" role="tabpanel" hidden>
-      <h3>View from a seat</h3>
+      <h3>View from your seat</h3>
+      <p class="note">Pick a ticket category or click a section on the map to see the ring from there.</p>
+      <div id="seatMap" class="seatmap"></div>
+      <div id="seatLegend" class="seatlegend" role="group" aria-label="Ticket categories"></div>
       <div class="seatnav">
         <button type="button" id="seatPrev" class="icon" aria-label="Previous section">‹</button>
         <select id="seatSel" aria-label="Choose a section"></select>
@@ -181,7 +180,7 @@
       <p id="losResult" class="note" aria-live="polite"></p>
       <fieldset class="seg-radio">
         <legend>Colour the stands by</legend>
-        <label><input type="radio" name="seatMode" value="zone" checked /> Zone</label>
+        <label><input type="radio" name="seatMode" value="zone" checked /> Ticket category</label>
         <label><input type="radio" name="seatMode" value="crowd" /> Crowd</label>
         <label><input type="radio" name="seatMode" value="sight" /> View score</label>
         <label><input type="radio" name="seatMode" value="egress" /> Exit time</label>
@@ -189,7 +188,7 @@
       <div id="scoreLegend" class="legend" hidden><span>0</span><i></i><span>100</span></div>
       <div id="egressLegend" class="legend egress" hidden><span>≤ 3 min</span><i></i><span>8 min+</span></div>
       <p id="egressNote" class="fine" hidden></p>
-      <p class="fine">Click any section in the scene to select it. Seat positions are modelled from typical arena proportions, not the official ticketing map: treat them as vantage points, not seat numbers.</p>
+      <p class="fine">Ticket categories follow the official BYON World Grand Prix 2026 seat map: VVIP Ringside and VIP on the floor; CAT 1 (front rows), CAT 2 (centre) and CAT 3 on the long sides of the lower tier; CAT 4 at its ends; Sky Box and VIP Lounge (corners) at the front of the upper tier; CAT 5 behind them. The bowl itself is modelled from typical arena proportions, so treat each section as a vantage point, not a seat number. Click any section in the scene to select it.</p>
     </section>
 
     <!-- ANALYSIS -->
@@ -267,15 +266,15 @@
 <div id="game" class="game" hidden>
   <div class="gbar" aria-live="off">
     <div class="gside red">
-      <img id="gRedImg" alt="" />
+      <span id="gRedImg" class="gav" aria-hidden="true"></span>
       <div class="gmeta"><b id="gRedName"></b><span id="gRedTag"></span>
-        <div class="hp"><i id="gRedHp"></i></div><div class="sta"><i id="gRedSt"></i></div></div>
+        <div class="hp"><i class="lag" id="gRedLag"></i><i id="gRedHp"></i></div><div class="sta"><i id="gRedSt"></i></div></div>
     </div>
     <div class="gmid"><span id="gRound">Round 1</span><b id="gClock">1:30</b><span id="gScore" class="gscore"></span></div>
     <div class="gside blue">
       <div class="gmeta"><b id="gBlueName"></b><span id="gBlueTag"></span>
-        <div class="hp"><i id="gBlueHp"></i></div><div class="sta"><i id="gBlueSt"></i></div></div>
-      <img id="gBlueImg" alt="" />
+        <div class="hp"><i class="lag" id="gBlueLag"></i><i id="gBlueHp"></i></div><div class="sta"><i id="gBlueSt"></i></div></div>
+      <span id="gBlueImg" class="gav" aria-hidden="true"></span>
     </div>
   </div>
   <div id="callout" class="callout" aria-live="assertive"></div>
@@ -287,17 +286,7 @@
       <button type="button" data-in="right" aria-label="Circle right">▶</button>
       <button type="button" data-in="back" aria-label="Step back">▼</button>
     </div>
-    <div class="moves">
-      <button type="button" data-in="jab">Jab<kbd>J</kbd></button>
-      <button type="button" data-in="cross">Cross<kbd>K</kbd></button>
-      <button type="button" data-in="hook">Hook<kbd>L</kbd></button>
-      <button type="button" data-in="upper">Upper<kbd>U</kbd></button>
-      <button type="button" data-in="kick" class="kick">High kick<kbd>I</kbd></button>
-      <button type="button" data-in="lowkick" class="kick">Low kick<kbd>O</kbd></button>
-      <button type="button" data-in="knee" class="kick">Knee<kbd>P</kbd></button>
-      <button type="button" data-in="block" class="def">Block<kbd>Space</kbd></button>
-      <button type="button" data-in="dodge" class="def">Slip<kbd>Shift</kbd></button>
-    </div>
+    <div class="moves" id="moves"></div>
   </div>
   <div id="result" class="result-card" hidden role="dialog" aria-labelledby="resTitle">
     <p class="kicker" id="resKicker"></p>
@@ -323,10 +312,10 @@
   <ol class="how">
     <li><b>The venue on the map.</b> Esri World Imagery, World Elevation and the OpenStreetMap 3D Buildings layer. The OSM block for Indonesia Arena is filtered out with a <code>SceneFilter</code> (disjoint) so the arena model replaces it.</li>
     <li><b>A facade from the real footprint.</b> The walls follow the Indonesia Arena polygon in OpenStreetMap (way 29203124, about 148 × 118 m). The domed roof, building height and interior are modelled.</li>
-    <li><b>Procedural meshes.</b> 44 stepped seating sections, 5 ringside blocks, a 7.3 m ring with the event logo, a lighting truss, a centre-hung screen, the walkout runway and the Fighter Wall banner, all built with <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Emissive materials light up at night.</li>
+    <li><b>Procedural meshes.</b> 90 stepped seating blocks in the official ticket categories (VVIP Ringside to CAT 5), a 7.3 m ring with the event logo, a lighting truss, a centre-hung screen, the walkout runway and the Fighter Wall banner, all built with <code>Mesh</code> + <code>MeshLocalVertexSpace</code>. Emissive materials light up at night.</li>
     <li><b>View score.</b> For each row: the sight distance to the centre of the ring and the angle down to the canvas. Score = 75% distance (full at ≤ 8 m, zero at ≥ 80 m) + 25% angle (ideal 8–30°).</li>
     <li><b>Exit time.</b> Seats in each section ÷ (exit width × flow rate) plus walking time to the nearest gate. Flow rates follow stadium safety planning practice (about 79 people per metre per minute on stairs, 109 on the level); the 8-minute benchmark is the usual planning target. Exits and gates are modelled, not surveyed.</li>
-    <li><b>Playable fight.</b> Jointed fighters posed every frame with two-bone inverse kinematics on <code>MeshTransform</code>; a combat model with range, stamina, guard, slips, counters, knockdowns and scorecards.</li>
+    <li><b>Playable fight.</b> Jointed fighters posed every frame with two-bone inverse kinematics on <code>MeshTransform</code>; strikes aimed at real target points (a knee reaches the body, a head kick the head) under the UCC Kickstriking rules, with stamina, guard, slips, kick catches, counters, knockdowns and 10-9 scorecards.</li>
     <li><b>Analysis.</b> <code>DirectLineMeasurementAnalysis</code>, <code>AreaMeasurementAnalysis</code>, <code>LineOfSightAnalysis</code>, <code>ViewshedAnalysis</code> and <code>SliceAnalysis</code>; sun and weather through the SceneView <code>environment</code>, with Open-Meteo data for live conditions.</li>
   </ol>
 </dialog>

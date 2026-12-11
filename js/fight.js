@@ -2,65 +2,42 @@
  * Fight engine: articulated 3D fighters, a playable bout (you vs AI) and an
  * AI-vs-AI "watch" mode, plus fighter walkouts.
  *
- * Fighters are built from jointed meshes (torso + head, upper arms, forearms
- * with gloves, thighs, shins with feet). Each limb is posed every frame with
- * two-bone inverse kinematics, so a jab really extends the lead arm, a
- * roundhouse swings the rear leg and a knockdown drops the fighter to the
- * canvas.
+ * Rules follow Kickstriking as used by BYON Combat (UCC Kickstriking Holy Book
+ * v1.2, 2026): punches incl. spinning backfist, kicks to legs, body and head,
+ * push kicks, calf kicks, knees incl. the flying knee, slicing and spinning
+ * elbows; no 12–6 elbows, oblique kicks, sweeps or throws. A caught kick allows
+ * one strike, then release. Rounds are scored 10-9 (no 10-10 rounds), a
+ * knockdown makes it 10-8, three knockdowns in a round stop the fight, and a
+ * level scorecard goes to a Judgement Round instead of a draw.
  *
- * The combat model is a game model, not a prediction of the real bout:
- *  - every strike has a range window, wind-up, active frames, stamina cost,
- *    base damage and base accuracy (jabs land more often but hit softer than
- *    hooks, uppercuts and kicks, as in typical striking statistics);
- *  - accuracy and power fall as stamina drops; strikes landed while the
- *    opponent is throwing or right after a slip are counters (x1.35);
- *  - a guard absorbs most punch damage but not low kicks; a well-timed slip
- *    makes head punches miss;
- *  - hit points at zero mean a knockdown and an 8-count; three knockdowns in a
- *    round is a TKO, failing to beat the count is a KO; otherwise the bout
- *    goes to the 10-point-must scorecards.
- * Each AI fighter is driven by the style profile in data/fighters.json
- * (aggression, kicking, pace).
+ * Fighters are jointed meshes posed every frame by js/rig.js. Every strike is
+ * aimed at a real point on the opponent (head, chin, solar plexus, ribs,
+ * thigh, calf) and lands only if the striking surface actually reaches it, so
+ * distance, footwork and slips decide what connects. On top of that geometry
+ * the combat model is a game model, not a prediction of the real bout:
+ * accuracy and power fall with stamina, counters hit harder, a guard absorbs
+ * most of a punch, and each AI fighter follows the style profile in
+ * data/fighters.json (aggression, kicking, pace).
  */
 import { SDK } from "./config.js";
 import { MeshBuilder, rng, hash, DEG } from "./geo.js";
 import { RING } from "./arena.js";
+import {
+  B, MOVES, PUNCH, KICK, CATCHABLE, rig, solve, targetsOf, pickTarget, contact, toWorld, toLocal,
+  add, sub, mul, dot, cross, len, norm, lerp, clamp, qAxis, qMul,
+} from "./rig.js";
 
 const [{ default: MeshTransform }, { default: Camera }] = await Promise.all([
   import(`${SDK}/geometry/support/MeshTransform.js`),
   import(`${SDK}/Camera.js`),
 ]);
 
-/* ------------------------------------------------------------------ */
-/* small vector + quaternion kit                                       */
-/* ------------------------------------------------------------------ */
-const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const len = (a) => Math.hypot(a[0], a[1], a[2]);
-const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const lerp = (a, b, t) => a + (b - a) * t;
-const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+export { MOVES };
 
-const qAxis = (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; };
-const qMul = (a, b) => [
-  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
-  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
-  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
-  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
-];
-function qRot(q, v) {
-  const [qx, qy, qz, qw] = q, [x, y, z] = v;
-  let uvx = qy * z - qz * y, uvy = qz * x - qx * z, uvz = qx * y - qy * x;
-  let uuvx = qy * uvz - qz * uvy, uuvy = qz * uvx - qx * uvz, uuvz = qx * uvy - qy * uvx;
-  const w2 = qw * 2;
-  uvx *= w2; uvy *= w2; uvz *= w2; uuvx *= 2; uuvy *= 2; uuvz *= 2;
-  return [x + uvx + uuvx, y + uvy + uuvy, z + uvz + uuvz];
-}
+const axisAngle = (q) => {
+  const w = clamp(q[3], -1, 1), s = Math.sqrt(1 - w * w);
+  return s < 1e-6 ? { axis: [0, 0, 1], angle: 0 } : { axis: [q[0] / s, q[1] / s, q[2] / s], angle: (2 * Math.acos(w)) / DEG };
+};
 /** Quaternion of the rotation whose matrix has columns X, Y, Z. */
 function qBasis(X, Y, Z) {
   const [m00, m10, m20] = X, [m01, m11, m21] = Y, [m02, m12, m22] = Z;
@@ -70,44 +47,19 @@ function qBasis(X, Y, Z) {
   if (m11 > m22) { const s = Math.sqrt(1 + m11 - m00 - m22) * 2; return [(m01 + m10) / s, 0.25 * s, (m12 + m21) / s, (m02 - m20) / s]; }
   const s = Math.sqrt(1 + m22 - m00 - m11) * 2; return [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s];
 }
-const axisAngle = (q) => {
-  const w = clamp(q[3], -1, 1), s = Math.sqrt(1 - w * w);
-  return s < 1e-6 ? { axis: [0, 0, 1], angle: 0 } : { axis: [q[0] / s, q[1] / s, q[2] / s], angle: (2 * Math.acos(w)) / DEG };
-};
-
-/** Two-bone IK: root S, target T, bone lengths a and b, bend toward pole. Returns [joint, end]. */
-function ik(S, T, a, b, pole) {
-  const d = sub(T, S); let L = len(d);
-  const dir = L > 1e-6 ? mul(d, 1 / L) : [1, 0, 0];
-  L = clamp(L, Math.abs(a - b) + 1e-3, a + b - 1e-3);
-  const x = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - x * x));
-  let p = sub(pole, mul(dir, dot(pole, dir)));
-  p = len(p) > 1e-5 ? norm(p) : norm(cross(dir, [0, 0, 1]));
-  return [add(S, add(mul(dir, x), mul(p, h))), add(S, mul(dir, L))];
-}
 
 /* ------------------------------------------------------------------ */
-/* bout rules and strike table                                         */
+/* bout rules                                                          */
 /* ------------------------------------------------------------------ */
-export const MOVES = {
-  jab:     { key: "J", label: "Jab",        hand: "l", dur: 0.30, a0: 0.32, a1: 0.55, rMin: 0.50, rMax: 1.10, dmg: 4,  stam: 2, acc: 0.62, to: "head" },
-  cross:   { key: "K", label: "Cross",      hand: "r", dur: 0.40, a0: 0.36, a1: 0.56, rMin: 0.50, rMax: 1.12, dmg: 8,  stam: 4, acc: 0.54, to: "head" },
-  hook:    { key: "L", label: "Hook",       hand: "l", dur: 0.46, a0: 0.42, a1: 0.60, rMin: 0.40, rMax: 0.92, dmg: 11, stam: 5, acc: 0.5, to: "head" },
-  upper:   { key: "U", label: "Uppercut",   hand: "r", dur: 0.48, a0: 0.44, a1: 0.62, rMin: 0.35, rMax: 0.85, dmg: 12, stam: 5, acc: 0.46, to: "head" },
-  kick:    { key: "I", label: "High kick",  foot: "r", dur: 0.72, a0: 0.46, a1: 0.64, rMin: 0.85, rMax: 1.40, dmg: 14, stam: 8, acc: 0.5, to: "head" },
-  lowkick: { key: "O", label: "Low kick",   foot: "r", dur: 0.58, a0: 0.42, a1: 0.60, rMin: 0.75, rMax: 1.28, dmg: 6,  stam: 5, acc: 0.66, to: "leg" },
-  knee:    { key: "P", label: "Knee",       foot: "r", dur: 0.52, a0: 0.42, a1: 0.60, rMin: 0.30, rMax: 0.78, dmg: 12, stam: 6, acc: 0.58, to: "body" },
-};
-const PUNCH = new Set(["jab", "cross", "hook", "upper"]);
-const SIG = new Set(["cross", "hook", "upper", "kick", "knee"]);      // "significant" (power) strikes
 const DIFF = {
   easy:   { react: 0.45, speed: 0.75, aggr: 0.7, acc: 0.85 },
   normal: { react: 1.0,  speed: 1.0,  aggr: 1.0, acc: 1.0 },
   hard:   { react: 1.45, speed: 1.2,  aggr: 1.2, acc: 1.12 },
 };
 const LIMIT = RING.ropes - 0.35;
-const MIN_GAP = 0.52;
+const MIN_GAP = 0.5;
 const BREAK_S = 6, COUNT_STEP = 0.75;
+const SIG = (m) => m.dmg >= 8;             // power ("significant") strikes
 
 const CORNER = { red: [206, 20, 42], blue: [28, 84, 214] };
 const TRIM = { red: [245, 214, 110], blue: [235, 235, 240] };
@@ -116,8 +68,9 @@ const hex = (h, f = [180, 130, 100]) => {
   const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
-/* body proportions (m) */
-const B = { shoulderY: 0.19, shoulderZ: 0.47, hipY: 0.1, upperArm: 0.30, foreArm: 0.37, thigh: 0.45, shin: 0.45, ankle: 0.08 };
+/* ------------------------------------------------------------------ */
+/* meshes                                                              */
+/* ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------ */
 /* meshes                                                              */
@@ -220,15 +173,38 @@ function buildShin(look) {
   return mb;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* reach table: for each technique, the centre-to-centre gaps at which  */
+/* it connects against a fighter in stance (used by the AI)            */
+/* ------------------------------------------------------------------ */
+function calibrate() {
+  const idle = (side) => ({ side, mode: null, block: false, dodge: 0, hitT: 0, act: null, down: null, moving: false });
+  const tgOp = targetsOf(solve(rig(idle("blue"), 0)));
+  const out = {};
+  for (const [name, m] of Object.entries(MOVES)) {
+    let lo = null, hi = null;
+    for (let g = m.rMin; g <= 1.7; g += 0.02) {
+      const tg = Object.fromEntries(Object.entries(tgOp).map(([k, p]) => [k, toWorld(g, 0, Math.PI, p)]));
+      const T = pickTarget(m, tg), f = idle("red"); f.act = { m, t: m.a0 };
+      if (contact(m, solve(rig(f, 0, () => T)), T).d <= m.tol) { lo ??= g; hi = g; }
+    }
+    out[name] = [lo ?? m.rMin, hi ?? m.rMin];
+  }
+  return out;
+}
+export const REACH = calibrate();
+
 /* ------------------------------------------------------------------ */
 /* engine                                                              */
 /* ------------------------------------------------------------------ */
-export function createFight({ frame, layer, trailLayer, Graphic, view }) {
+export function createFight({ frame, layer, Graphic, view }) {
   const origin = (() => { const p = frame.point(0, 0, 0); return [p.longitude, p.latitude, p.z]; })();
   const sym = { type: "mesh-3d", symbolLayers: [{ type: "fill" }] };
   const FLOOR = RING.canvas;
   const rot0 = frame.rotDeg * DEG;
-  const toArena = (x, y) => frame.toArena(x, y);
+  /** ring point (u, v, z above the canvas) → mesh coordinates */
+  const E3 = (p) => { const [x, y] = frame.enu(p[0], p[1]); return [x, y, FLOOR + p[2]]; };
 
   /* ---------- actors (meshes) ---------- */
   function mats(corner) {
@@ -291,8 +267,8 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
   layer.add(spark);
   let sparkT = 0;
   function showSpark(p, big) {
-    const [u, v] = toArena(p[0], p[1]);
-    spark.geometry = frame.point(u, v, p[2]);
+    if (!p) return;
+    spark.geometry = frame.point(p[0], p[1], FLOOR + p[2]);
     spark.symbol = { type: "point-3d", symbolLayers: [{ type: "icon", resource: { primitive: "circle" }, size: big ? 44 : 26, material: { color: big ? [255, 245, 200, 0.95] : [255, 255, 255, 0.85] }, outline: { color: big ? [255, 90, 30, 0.95] : [255, 190, 90, 0.8], size: big ? 5 : 2 } }] };
     spark.visible = true; sparkT = big ? 0.22 : 0.14;
   }
@@ -306,128 +282,58 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
   function seg(g, A, Bp, ref) {
     const X = norm(sub(Bp, A));
     let Z = sub(ref, mul(X, dot(ref, X)));
-    Z = len(Z) > 1e-4 ? norm(Z) : norm(cross(X, [0, 1, 0]));
+    Z = len(Z) > 0.05 ? norm(Z) : norm(cross(X, [0, 1, 0]));
     const Y = cross(Z, X);
     put(g, A, qBasis(X, Y, Z));
   }
 
-  /** Pose an actor from a rig description (all lengths in metres). */
-  function apply(a, u, v, face, r) {
-    const [x, y] = frame.enu(u, v);
-    const yaw = face + rot0;
-    const qBody = qAxis(0, 0, 1, yaw);
-    const qLean = qMul(qBody, qMul(qAxis(0, 1, 0, r.pitch), qAxis(1, 0, 0, r.roll)));
-    const qTorso = qMul(qBody, qMul(qAxis(0, 0, 1, r.twist), qMul(qAxis(0, 1, 0, r.pitch), qAxis(1, 0, 0, r.roll))));
-    const qHip = qMul(qBody, qAxis(0, 0, 1, r.twist * 0.5));
-    const P = [x, y, FLOOR + r.h];
-    put(a.torso, P, qTorso);
-    put(a.halo, [x, y, FLOOR + (r.dz ?? 0)], qBody);
-    const up = qRot(qBody, [0, 0, 1]), fwd = qRot(qBody, [1, 0, 0]);
-    for (const s of ["L", "R"]) {
-      const sg = s === "L" ? 1 : -1;
-      // arms
-      const S = add(P, qRot(qTorso, [0, sg * B.shoulderY, B.shoulderZ]));
-      const G = add(P, qRot(qLean, s === "L" ? r.gl : r.gr));
-      const pole = qRot(qTorso, [-0.35, sg * 0.75, -1]);
-      const [E, W] = ik(S, G, B.upperArm, B.foreArm, pole);
-      seg(a["ua" + s], S, E, up);
-      seg(a["fa" + s], E, W, up);
-      // legs
-      const Hp = add(P, qRot(qHip, [0, sg * B.hipY, -0.06]));
-      const fl = s === "L" ? r.fl : r.fr;
-      const F = add([x, y, FLOOR + B.ankle], qRot(qBody, fl));
-      const kp = qRot(qBody, [1, sg * 0.25, 0.25]);
-      const [K, A2] = ik(Hp, F, B.thigh, B.shin, kp);
-      seg(a["th" + s], Hp, K, fwd);
-      seg(a["sh" + s], K, A2, fwd);
+  /** Draw an actor from a solved pose (local frame) at ring position (u, v), facing `face`. dz lifts it (walkout runway). */
+  function apply(a, u, v, face, J, dz = 0) {
+    const W = (p) => { const w = toWorld(u, v, face, p); return E3([w[0], w[1], w[2] + dz]); };
+    const yaw = face + rot0, c = Math.cos(yaw), s = Math.sin(yaw);
+    const dirW = (d) => [c * d[0] - s * d[1], s * d[0] + c * d[1], d[2]];
+    const qY = qAxis(0, 0, 1, yaw);
+    put(a.torso, W(J.P), qMul(qY, J.qTorso));
+    put(a.halo, E3([u, v, dz]), qY);
+    const up = [0, 0, 1];
+    const fwd = dirW([Math.cos(J.spin ?? 0), Math.sin(J.spin ?? 0), 0]);
+    for (const sd of ["L", "R"]) {
+      const L = J[sd];
+      seg(a["ua" + sd], W(L.S), W(L.E), up);
+      seg(a["fa" + sd], W(L.E), W(L.W), up);
+      const legRef = Math.abs(dot(norm(sub(L.A, L.K)), [0, 0, 1])) < 0.6 ? up : fwd;   // a horizontal (kicking) shin keeps the instep up
+      seg(a["th" + sd], W(L.H), W(L.K), fwd);
+      seg(a["sh" + sd], W(L.K), W(L.A), legRef);
     }
-    return { P, qLean, head: add(P, qRot(qTorso, [0.02, 0, 0.715])), body: add(P, qRot(qTorso, [0.1, 0, 0.32])) };
-  }
-
-  /* ---------- rig: stance, strikes, reactions ---------- */
-  const ext = (k, a0, a1) => (k < a0 ? smooth(k / a0) : k < a1 ? 1 : 1 - smooth((k - a1) / (1 - a1)));
-  function rig(f, time) {
-    const bob = 0.014 * Math.sin(time * 6.2 + (f.side === "red" ? 0 : 1.9));
-    let h = 0.9 + bob, twist = -0.18, pitch = 0.1, roll = 0;
-    let gl = [0.3, 0.1, 0.6], gr = [0.21, -0.075, 0.62];
-    let fl = [0.2, 0.14, 0], fr = [-0.24, -0.13, 0];
-    if (f.mode === "walk") {
-      const s = Math.sin(f.gait);
-      fl = [0.24 * s, 0.11, Math.max(0, s) * 0.07]; fr = [-0.24 * s, -0.11, Math.max(0, -s) * 0.07];
-      gl = [0.08, 0.2, 0.25 + 0.05 * s]; gr = [0.08, -0.2, 0.25 - 0.05 * s];
-      twist = 0.12 * s; pitch = 0.04; h = 0.95 + 0.02 * Math.abs(s);
-      if (f.celebrate) { const k = smooth(f.celebrate); gl = lerp3(gl, [0.05, 0.22, 1.05], k); gr = lerp3(gr, [0.05, -0.22, 1.05], k); }
-      return { h, twist, pitch, roll, gl, gr, fl, fr };
-    }
-    if (f.block) { gl = [0.2, 0.075, 0.71]; gr = [0.19, -0.075, 0.71]; pitch = 0.18; h -= 0.03; }
-    if (f.moving) {
-      const s = Math.sin(f.gait);
-      fl[0] += 0.07 * s; fr[0] -= 0.07 * s; fl[2] += Math.max(0, s) * 0.04; fr[2] += Math.max(0, -s) * 0.04;
-    }
-    if (f.dodge > 0) {
-      const k = Math.sin(Math.PI * clamp(1 - f.dodge / 0.42, 0, 1));
-      roll = -f.dodgeDir * 0.5 * k; pitch += 0.3 * k; h -= 0.13 * k;
-    }
-    if (f.hitT > 0) { const k = f.hitT / 0.28; pitch -= 0.38 * k; twist += 0.25 * k * (f.hitFrom ?? 1); h -= 0.02 * k; }
-    if (f.act) {
-      const { name, m } = f.act, k = f.act.t, e = ext(k, m.a0, m.a1);
-      if (name === "jab") { gl = lerp3(gl, [0.86, 0.04, 0.6], e); twist = lerp(twist, -0.36, e); pitch += 0.08 * e; fl[0] += 0.06 * e; }
-      else if (name === "cross") { gr = lerp3(gr, [0.86, 0.02, 0.6], e); twist = lerp(twist, 0.45, e); pitch += 0.12 * e; fr[0] += 0.05 * e; }
-      else if (name === "hook") {
-        gl = [lerp(0.3, 0.5, e), lerp(0.1, -0.02, e) + 0.3 * Math.sin(Math.PI * e), lerp(0.6, 0.62, e)];
-        twist = lerp(twist, -0.75, e); pitch += 0.05 * e;
-      } else if (name === "upper") {
-        const dip = Math.sin(Math.PI * clamp(k / m.a0, 0, 1)) * (k < m.a0 ? 1 : 0);
-        h -= 0.09 * dip;
-        gr = [lerp(0.21, 0.5, e), lerp(-0.075, 0, e), lerp(0.62, 0.76, e) - 0.25 * dip];
-        twist = lerp(twist, 0.4, e); pitch -= 0.06 * e;
-      } else if (name === "kick") {
-        fr = [lerp(-0.24, 0.5, e), lerp(-0.13, 0.32, e), lerp(0, 1.02, e)];
-        twist = lerp(twist, 1.1, e); roll = lerp(roll, 0.38, e); pitch -= 0.12 * e;
-        gr = lerp3(gr, [-0.06, -0.3, 0.42], e); gl = lerp3(gl, [0.22, 0.12, 0.66], e);
-      } else if (name === "lowkick") {
-        fr = [lerp(-0.24, 0.52, e), lerp(-0.13, 0.26, e), lerp(0, 0.32, e)];
-        twist = lerp(twist, 0.85, e); roll = lerp(roll, 0.22, e);
-        gr = lerp3(gr, [0.05, -0.28, 0.5], e);
-      } else if (name === "knee") {
-        fr = [lerp(-0.24, 0.12, e), lerp(-0.13, -0.05, e), lerp(0, 0.36, e)];
-        gl = lerp3(gl, [0.46, 0.12, 0.66], e); gr = lerp3(gr, [0.46, -0.12, 0.66], e);
-        pitch -= 0.18 * e; h += 0.04 * e;
-      }
-    }
-    if (f.down) {
-      const fall = f.down.rise != null ? 1 - smooth(f.down.rise / 0.9) : smooth(f.down.t / 0.55);
-      pitch = lerp(pitch, -1.32, fall); h = lerp(h, 0.2, fall); twist = lerp(twist, 0, fall); roll = lerp(roll, 0, fall);
-      fl = lerp3(fl, [0.58, 0.16, 0], fall); fr = lerp3(fr, [0.52, -0.18, 0], fall);
-      gl = lerp3(gl, [-0.05, 0.36, 0.25], fall); gr = lerp3(gr, [-0.05, -0.36, 0.25], fall);
-    }
-    return { h, twist, pitch, roll, gl, gr, fl, fr };
+    const tw = {};
+    for (const [k, p] of Object.entries(targetsOf(J))) tw[k] = toWorld(u, v, face, p);
+    return { J, tw, u, v, face };
   }
 
   /* ---------- bout state ---------- */
   let bout = null, raf = 0, last = 0, speed = 1, camMode = "broadcast", paused = false;
   const listeners = [], eventListeners = [];
-  let trail = { red: [], blue: [] }, trailGraphics = {};
   let camSide = null, camSmooth = null;
 
-  const emptyStats = () => ({ whiffs: 0, misses: 0, thrown: 0, landed: 0, sigT: 0, sigL: 0, dmg: 0, kd: 0, blocked: 0, slipped: 0, counters: 0, dist: 0, center: 0, press: 0, byMove: Object.fromEntries(Object.keys(MOVES).map((k) => [k, [0, 0]])) });
+  const emptyStats = () => ({ whiffs: 0, misses: 0, thrown: 0, landed: 0, sigT: 0, sigL: 0, dmg: 0, kd: 0, blocked: 0, slipped: 0, counters: 0, catches: 0, advL: 0, dist: 0, center: 0, press: 0, byMove: Object.fromEntries(Object.keys(MOVES).map((k) => [k, [0, 0]])) });
   function mkFighter(f, side, ctrl) {
     const style = f.style ?? { aggression: 0.65, kicks: 0.5, pace: 0.7 };
     return {
       f, side, ctrl, style, u: side === "red" ? -1.2 : 1.2, v: 0, face: side === "red" ? 0 : Math.PI,
       hp: 100, st: 100, legDmg: 0, act: null, queue: null, block: false, dodge: 0, dodgeDir: 1, dodgeCd: 0,
+      catchT: 0, catchCd: 0, stunT: 0, pushT: 0, pushDir: [0, 0],
       hitT: 0, hitFrom: 1, counterT: 0, sinceHit: 0, down: null, kdRound: 0, kdTotal: 0,
       input: { fwd: 0, side: 0 }, moving: false, gait: 0, lastU: 0, lastV: 0,
-      ai: { t: 0.4, reacted: false, blockT: 0, combo: null }, stats: emptyStats(), dmgRound: 0,
+      ai: { t: 0.4, reacted: false, blockT: 0 }, stats: emptyStats(), dmgRound: 0, scoreRound: 0, landRound: 0, centerRound: 0,
       R: rng(hash(f.id + side + Date.now())),
     };
   }
 
   function newBout(meta, red, blue, opts) {
     const mode = opts.mode ?? "play";
-    actors.red && buildActor("red", lookOf(red)); buildActor("blue", lookOf(blue));
+    buildActor("red", lookOf(red)); buildActor("blue", lookOf(blue));
     return {
-      meta, mode, diff: DIFF[opts.difficulty ?? "normal"], roundLen: opts.roundLen ?? 90, rounds: 3,
+      meta, mode, diff: DIFF[opts.difficulty ?? "normal"], roundLen: opts.roundLen ?? 90, rounds: 3, judgement: false,
       round: 1, left: opts.roundLen ?? 90, phase: "intro", phaseT: 1.6, t: 0,
       red: mkFighter(red, "red", mode === "play" ? "human" : "ai"),
       blue: mkFighter(blue, "blue", "ai"),
@@ -440,68 +346,106 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
   const rand = (f) => f.R();
   function emitEvent(ev) { for (const cb of eventListeners) cb(ev); }
 
+  /* ---------- aiming ---------- */
+  /** The opponent's target points in f's local frame (from the opponent's last drawn pose). */
+  function oppTargets(f) {
+    const tw = actors[other(f).side].last?.tw; if (!tw) return null;
+    return Object.fromEntries(Object.entries(tw).map(([k, p]) => [k, toLocal(f.u, f.v, f.face, p)]));
+  }
+  /** A strike is aimed where the target is as it starts; late in the wind-up the aim is committed. */
+  function lockTarget(f) {
+    const tg = oppTargets(f); if (!tg || !f.act) return;
+    f.act.lockW = toWorld(f.u, f.v, f.face, pickTarget(f.act.m, tg));
+  }
+  const aimOf = (f) => () => (f.act?.lockW ? toLocal(f.u, f.v, f.face, f.act.lockW) : null);
+  const poseOf = (f, t) => solve(rig(f, t, aimOf(f)));
+
   function startMove(f, name) {
-    if (!bout || bout.phase !== "fight" || f.down) return;
+    if (!bout || bout.phase !== "fight" || f.down || f.stunT > 0) return;
     const m = MOVES[name]; if (!m) return;
     if (f.act) { if (f.act.t > 0.45 && !f.queue) f.queue = name; return; }
     if (f.st < m.stam * 0.6) { if (f.ctrl === "human") emitEvent({ type: "tired", side: f.side }); return; }
-    f.block = false;
+    f.block = false; f.catchT = 0;
     f.st = Math.max(0, f.st - m.stam);
-    f.act = { name, m, t: 0, resolved: false };
-    f.stats.thrown++; f.stats.byMove[name][0]++; if (SIG.has(name)) f.stats.sigT++;
+    f.act = { name, m, t: 0, resolved: false, lockW: null };
+    lockTarget(f);
+    f.stats.thrown++; f.stats.byMove[name][0]++; if (SIG(m)) f.stats.sigT++;
   }
   function startDodge(f, dir) {
-    if (!bout || bout.phase !== "fight" || f.down || f.dodgeCd > 0 || f.act) return;
+    if (!bout || bout.phase !== "fight" || f.down || f.dodgeCd > 0 || f.act || f.stunT > 0) return;
     f.dodge = 0.42; f.dodgeDir = dir || (rand(f) < 0.5 ? 1 : -1); f.dodgeCd = 0.75; f.st = Math.max(0, f.st - 3); f.block = false;
+  }
+  function startCatch(f) {
+    if (!bout || bout.phase !== "fight" || f.down || f.catchCd > 0 || f.act || f.stunT > 0) return;
+    f.catchT = 0.45; f.catchCd = 0.9; f.block = false; f.st = Math.max(0, f.st - 2);
   }
 
   function resolve(att, def) {
     const { name, m } = att.act;
     const gap = gapOf();
-    const style = att.style, diff = bout.diff;
-    const pos = actors[def.side].last;
-    const tgt = m.to === "head" ? pos?.head : pos?.body;
-    if (gap < m.rMin - 0.08 || gap > m.rMax) { att.st = Math.max(0, att.st - 1); att.stats.whiffs++; emitEvent({ type: "whiff", side: att.side, move: name }); return; }
     if (def.down) return;
-    // slip: head punches miss during the dodge window, kicks half the time
-    if (def.dodge > 0.08 && (PUNCH.has(name) ? m.to === "head" : rand(def) < 0.5)) {
-      def.counterT = 0.75; def.stats.slipped++;
-      emitEvent({ type: "slip", side: def.side, move: name }); return;
+    const tg = oppTargets(att);
+    const T = tg ? pickTarget(m, tg) : null;
+    const c = T ? contact(m, poseOf(att, bout.t), T) : { d: Infinity, p: null };
+    const pW = c.p ? toWorld(att.u, att.v, att.face, c.p) : null;
+    // one catch, one strike, then release (UCC 7H)
+    if (def.catchT > 0 && CATCHABLE(m) && c.d <= m.tol + 0.15) { caught(att, def); return; }
+    if (gap < m.rMin - 0.04) { att.stats.whiffs++; emitEvent({ type: "whiff", side: att.side, move: name, why: "smothered" }); return; }
+    if (c.d > m.tol) {
+      att.st = Math.max(0, att.st - 1);
+      if (def.dodge > 0.05 && (m.to === "head" || m.to === "chin")) { def.counterT = 0.75; def.stats.slipped++; emitEvent({ type: "slip", side: def.side, move: name }); }
+      else { att.stats.whiffs++; emitEvent({ type: "whiff", side: att.side, move: name, why: "short" }); }
+      return;
     }
-    // guard
-    if (def.block && !def.act && name !== "lowkick") {
-      const k = name === "kick" ? 0.35 : name === "knee" ? 0.4 : 0.18;
+    const style = att.style, diff = bout.diff;
+    // guard: absorbs most of a punch or elbow, less of a knee or kick; it does not stop leg kicks
+    if (def.block && !def.act && m.to !== "thigh" && m.to !== "calf") {
+      const k = KICK.has(m.kind) ? 0.35 : m.kind === "knee" || m.kind === "flyknee" ? 0.4 : m.kind.includes("elbow") ? 0.3 : 0.18;
       const d = m.dmg * k;
-      def.hp -= d; def.st = Math.max(0, def.st - 4); att.stats.blocked++; att.stats.dmg += d; att.dmgRound += d;
+      def.hp -= d; def.st = Math.max(0, def.st - 4); att.stats.blocked++; att.stats.dmg += d; att.dmgRound += d; att.scoreRound += d * 0.3;
       emitEvent({ type: "block", side: def.side, move: name });
-      if (tgt) showSpark(tgt, false);
+      showSpark(pW, false);
       if (def.hp <= 0) knockdown(def, att, false);
       return;
     }
-    const caught = def.act && def.act.t < def.act.m.a1;            // opponent was mid-strike
-    const counter = att.counterT > 0 || caught;
+    const caughtMid = def.act && def.act.t < def.act.m.a1;            // opponent was mid-strike
+    const counter = att.counterT > 0 || caughtMid;
     const diffAcc = att.ctrl === "ai" ? diff.acc : 1;
-    const pLand = m.acc * (0.62 + 0.38 * att.st / 100) * (0.9 + 0.2 * style.pace) * (caught ? 1.25 : 1) * (def.hitT > 0 ? 1.1 : 1) * (def.st < 20 ? 1.15 : 1) * diffAcc;
+    const pLand = Math.min(0.95, m.acc * 1.12 * (0.62 + 0.38 * att.st / 100) * (0.9 + 0.2 * style.pace) * (caughtMid ? 1.25 : 1) * (def.hitT > 0 ? 1.1 : 1) * (def.st < 20 ? 1.15 : 1) * diffAcc);
     if (rand(att) > pLand) { att.stats.misses++; emitEvent({ type: "miss", side: att.side, move: name }); return; }
     let d = m.dmg * (0.3 + 0.1 * style.aggression) * (0.7 + 0.3 * att.st / 100) * (0.85 + 0.3 * rand(att));
     if (counter) { d *= 1.35; att.stats.counters++; }
-    if (name === "lowkick") def.legDmg = Math.min(1, def.legDmg + 0.09);
+    if (m.to === "thigh") def.legDmg = Math.min(1, def.legDmg + 0.08);
+    if (m.to === "calf") { def.legDmg = Math.min(1, def.legDmg + 0.11); d *= 0.8 + def.legDmg; }
+    if (m.kind === "teep") { def.pushT = 0.28; const du = def.u - att.u, dv = def.v - att.v, L = Math.hypot(du, dv) || 1; def.pushDir = [du / L, dv / L]; }
     def.hp -= d; def.st = Math.max(0, def.st - d * 0.35);
-    def.sinceHit = 0; def.hitT = 0.28; def.hitFrom = rand(def) < 0.5 ? 1 : -1;
+    def.sinceHit = 0; def.hitT = 0.28; def.hitFrom = m.side === "L" ? -1 : 1;
     if (def.act && def.act.t < def.act.m.a0) def.act = null;        // interrupted
-    att.stats.landed++; att.stats.byMove[name][1]++; if (SIG.has(name)) att.stats.sigL++;
-    att.stats.dmg += d; att.dmgRound += d; att.counterT = 0;
-    if (tgt) showSpark(tgt, d >= 10 || counter);
-    emitEvent({ type: counter ? "counter" : "hit", side: att.side, move: name, dmg: d, label: m.label });
+    att.stats.landed++; att.stats.byMove[name][1]++; if (SIG(m)) att.stats.sigL++; if (m.adv) att.stats.advL++;
+    att.stats.dmg += d; att.dmgRound += d; att.counterT = 0; att.landRound++;
+    // UCC 9B/9I: clean strikes and damage first; advanced techniques count more when they land clean;
+    // a calf kick only scores if it does real damage
+    att.scoreRound += (m.to === "calf" && d < 2.5 ? 0 : d) * (m.adv ? 1.3 : 1);
+    showSpark(pW, d >= 10 || counter);
+    emitEvent({ type: counter ? "counter" : "hit", side: att.side, move: name, dmg: d, label: m.label, adv: m.adv });
     if (def.hp <= 0) knockdown(def, att, d >= 10);
-    else if (m.to === "head" && d >= 6 && def.hp < 22 && rand(att) < 0.2) knockdown(def, att, true);   // flash knockdown
+    else if ((m.to === "head" || m.to === "chin") && d >= 6 && def.hp < 22 && rand(att) < 0.2) knockdown(def, att, true);   // flash knockdown
+  }
+
+  function caught(att, def) {
+    att.act = null; att.queue = null; att.stunT = 0.6; att.st = Math.max(0, att.st - 3);
+    def.catchT = 0; def.stats.catches++;
+    emitEvent({ type: "catch", side: def.side, by: att.side });
+    // the one strike allowed while holding the leg
+    def.counterT = 0.8; def.queue = null;
+    startMove(def, rand(def) < 0.6 ? "cross" : "bodyR");
   }
 
   function knockdown(def, att, heavy) {
     def.hp = Math.max(0, def.hp);
     def.kdRound++; def.kdTotal++; att.stats.kd++;
-    def.act = null; def.queue = null; def.block = false; def.dodge = 0;
-    const tko = def.kdRound >= 3;
+    def.act = null; def.queue = null; def.block = false; def.dodge = 0; def.catchT = 0;
+    const tko = def.kdRound >= 3 || def.kdTotal >= 4;           // UCC 8C / 9D
     const pUp = clamp(0.92 - 0.22 * (def.kdTotal - 1) - (heavy ? 0.1 : 0) - (def.st < 20 ? 0.1 : 0), 0.05, 0.95);
     const up = !tko && rand(def) < pUp;
     def.down = { t: 0, up, tko, rise: null };
@@ -513,34 +457,45 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
   function endBout(winner, method) {
     const w = winner ? bout[winner] : null;
     const timeStr = (() => { const el = bout.roundLen - bout.left; return `${Math.floor(el / 60)}:${String(Math.floor(el % 60)).padStart(2, "0")}`; })();
-    bout.result = { winner, name: w?.f.name ?? null, method, round: bout.round, time: timeStr, cards: bout.cards.slice() };
+    bout.result = { winner, name: w?.f.name ?? null, method, round: bout.round, time: timeStr, cards: bout.cards.slice(), judgement: bout.judgement };
     bout.phase = "over";
     emitEvent({ type: "over", result: bout.result });
   }
 
+  /** 10-point must, no 10-10 round (UCC 9A): knockdowns, then clean strikes and damage, effective aggression, ring control. */
   function scoreRound() {
     const r = bout.red, b = bout.blue;
-    let sr = 10, sb = 10;
-    const diff = r.dmgRound - b.dmgRound;
-    if (Math.abs(diff) >= 3 || r.kdRound !== b.kdRound) {
-      const redWon = r.kdRound !== b.kdRound ? b.kdRound > r.kdRound : diff > 0;
-      if (redWon) sb -= 1; else sr -= 1;
-    }
-    sr -= r.kdRound; sb -= b.kdRound;
+    let redWon;
+    if (r.kdRound !== b.kdRound) redWon = b.kdRound > r.kdRound;
+    else if (Math.abs(r.scoreRound - b.scoreRound) >= 1) redWon = r.scoreRound > b.scoreRound;
+    else if (r.landRound !== b.landRound) redWon = r.landRound > b.landRound;
+    else redWon = r.centerRound >= b.centerRound;
+    let sr = redWon ? 10 : 9, sb = redWon ? 9 : 10;
+    // each knockdown suffered costs a further point: one knockdown 10-8, two 10-7
+    if (redWon) sb -= b.kdRound; else sr -= r.kdRound;
     bout.cards.push([Math.max(7, sr), Math.max(7, sb)]);
-    r.dmgRound = b.dmgRound = 0; r.kdRound = b.kdRound = 0;
+    for (const f of [r, b]) { f.dmgRound = 0; f.kdRound = 0; f.scoreRound = 0; f.landRound = 0; f.centerRound = 0; }
   }
 
   /* ---------- AI ---------- */
+  const WEIGHT = (s) => ({
+    jab: 1.2, cross: 0.9, hookL: 0.5, hookR: 0.45, upperL: 0.18, upperR: 0.28, bodyL: 0.32, bodyR: 0.25,
+    elbowL: 0.14, elbowR: 0.2, kneeL: 0.14, kneeR: 0.3, teep: 0.06 + 0.16 * s.kicks,
+    lowL: 0.12 + 0.3 * s.kicks, lowR: 0.3 + 0.8 * s.kicks, calfL: 0.06 + 0.12 * s.kicks, calfR: 0.12 + 0.35 * s.kicks,
+    bodykL: 0.12 + 0.45 * s.kicks, bodykR: 0.25 + 0.75 * s.kicks, headkL: 0.05 + 0.3 * s.kicks, headkR: 0.1 + 0.45 * s.kicks,
+    flyknee: 0.04, spinfist: 0.04, spinelbow: 0.03, spinkick: 0.03 * s.kicks,
+  });
+  const COMBO = { jab: ["cross", "jab", "lowR", "hookL"], cross: ["hookL", "lowR", "bodykL"], hookL: ["cross", "bodykR"], bodyL: ["hookL", "upperR"], upperR: ["hookL"], teep: ["cross"] };
   function think(me, op, dt) {
     const diff = bout.diff, s = me.style;
     // defence: react to a strike in its wind-up
     if (op.act && !op.act.resolved && op.act.t < op.act.m.a0 && !me.act) {
       if (!me.ai.reacted) {
         me.ai.reacted = true;
-        const r = rand(me), pB = (0.22 + 0.3 * (1 - s.aggression)) * diff.react, pD = 0.1 * diff.react;
-        if (r < pB) { me.block = true; me.ai.blockT = 0.45 + rand(me) * 0.3; }
-        else if (r < pB + pD && me.st > 12) startDodge(me);
+        const r = rand(me), pB = (0.22 + 0.3 * (1 - s.aggression)) * diff.react, pD = 0.1 * diff.react, pC = CATCHABLE(op.act.m) ? 0.07 * diff.react : 0;
+        if (r < pC) startCatch(me);
+        else if (r < pC + pB) { me.block = true; me.ai.blockT = 0.45 + rand(me) * 0.3; }
+        else if (r < pC + pB + pD && me.st > 12) startDodge(me);
       }
     } else if (!op.act) me.ai.reacted = false;
     if (me.ai.blockT > 0) { me.ai.blockT -= dt; if (me.ai.blockT <= 0) me.block = false; }
@@ -548,23 +503,26 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
     if (me.ai.t > 0) return;
     me.ai.t = (0.2 + rand(me) * 0.32) / ((0.8 + 0.4 * s.pace) * diff.speed);
     const gap = gapOf();
-    const want = 0.74 + s.kicks * 0.3 + (me.st < 30 ? 0.3 : 0) + (me.hp < 30 ? 0.15 : 0);
-    me.input.fwd = gap > want + 0.15 ? 1 : gap < want - 0.22 ? -0.8 : (rand(me) < 0.25 ? (rand(me) < 0.6 ? 0.5 : -0.5) : 0);
+    // preferred range: punching range for boxers, a little longer for kickers; back off when tired or hurt
+    const want = 0.7 + s.kicks * 0.2 + (me.st < 30 ? 0.25 : 0) + (me.hp < 30 ? 0.12 : 0);
+    me.input.fwd = gap > want + 0.06 ? 1 : gap < want - 0.16 ? -0.8 : (rand(me) < 0.3 ? (rand(me) < 0.6 ? 0.5 : -0.5) : 0);
     me.input.side = rand(me) < 0.4 ? (rand(me) < 0.5 ? -0.7 : 0.7) : me.input.side * 0.5;
     if (Math.hypot(me.u, me.v) > LIMIT - 0.4) me.input.side = (me.u * Math.sin(me.face) - me.v * Math.cos(me.face)) > 0 ? 1 : -1;
-    if (me.act || me.block || me.st < 10) return;
-    if (me.counterT > 0 && rand(me) < 0.7 * diff.react) { startMove(me, rand(me) < 0.5 ? "cross" : "hook"); return; }
+    if (me.act || me.block || me.st < 10 || me.stunT > 0) return;
+    if (me.counterT > 0 && rand(me) < 0.7 * diff.react) { startMove(me, gap < REACH.hookL[1] ? (rand(me) < 0.5 ? "cross" : "hookL") : "cross"); return; }
     const pAtk = (0.24 + 0.5 * s.aggression) * diff.aggr * (me.st < 30 ? 0.55 : 1);
     if (rand(me) > pAtk) return;
-    const options = Object.entries(MOVES).filter(([, m]) => gap >= m.rMin + 0.02 && gap <= m.rMax - 0.1);
+    const w = WEIGHT(s);
+    const options = Object.keys(MOVES).filter((k) => gap >= REACH[k][0] + 0.02 && gap <= REACH[k][1] - 0.05 && me.st > MOVES[k].stam);
     if (!options.length) return;
-    const weight = { jab: 1.2, cross: 0.9, hook: 0.6, upper: 0.35, kick: 0.5 + 1.2 * s.kicks, lowkick: 0.3 + 0.8 * s.kicks, knee: 0.4 + 0.4 * s.kicks };
-    let tot = 0; for (const [k] of options) tot += weight[k];
-    let r = rand(me) * tot, pick = options[0][0];
-    for (const [k] of options) { r -= weight[k]; if (r <= 0) { pick = k; break; } }
+    // strikes comfortably inside their range are preferred over ones at the edge of it
+    const fit = (k) => w[k] * (gap >= REACH[k][0] + 0.06 && gap <= REACH[k][1] - 0.14 ? 1 : 0.35);
+    let tot = 0; for (const k of options) tot += fit(k);
+    let r = rand(me) * tot, pick = options[0];
+    for (const k of options) { r -= fit(k); if (r <= 0) { pick = k; break; } }
     startMove(me, pick);
-    if (pick === "jab" && rand(me) < 0.45) me.queue = rand(me) < 0.7 ? "cross" : "jab";
-    else if (pick === "cross" && rand(me) < 0.3) me.queue = rand(me) < 0.6 ? "hook" : "lowkick";
+    const next = COMBO[pick];
+    if (next && rand(me) < 0.4) me.queue = next[Math.floor(rand(me) * next.length)];
   }
 
   /* ---------- simulation step ---------- */
@@ -574,7 +532,7 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
     if (sparkT > 0) { sparkT -= dt; if (sparkT <= 0) spark.visible = false; }
     if (s.phase === "intro") {
       s.phaseT -= dt;
-      if (s.phaseT <= 0) { s.phase = "fight"; emitEvent({ type: "round", round: s.round }); }
+      if (s.phaseT <= 0) { s.phase = "fight"; emitEvent({ type: "round", round: s.round, judgement: s.judgement }); }
       return;
     }
     if (s.phase === "break") {
@@ -588,7 +546,7 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       if (s.phaseT <= 0) {
         s.round++; s.left = s.roundLen; s.phase = "fight";
         s.red.u = -1.2; s.red.v = 0; s.blue.u = 1.2; s.blue.v = 0;
-        emitEvent({ type: "round", round: s.round });
+        emitEvent({ type: "round", round: s.round, judgement: s.judgement });
       }
       return;
     }
@@ -611,7 +569,7 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       if (s.phaseT <= 0) {
         s.count++; s.phaseT = COUNT_STEP;
         emitEvent({ type: "count", n: s.count, side: d.side });
-        if (d.down.tko && s.count >= 3) { endBout(o.side, "TKO (3 knockdowns)"); return; }
+        if (d.down.tko && s.count >= 3) { endBout(o.side, d.kdTotal >= 4 ? "TKO (4 knockdowns)" : "TKO (3 knockdowns in a round)"); return; }
         if (d.down.up && s.count >= 8) { d.down.rise = 0; return; }
         if (s.count >= 10) { endBout(o.side, "KO"); return; }
       }
@@ -622,26 +580,34 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
     if (s.left <= 0) {
       s.left = 0;
       scoreRound();
-      if (s.round >= s.rounds) {
+      for (const f of [s.red, s.blue]) { f.act = null; f.queue = null; f.block = false; f.catchT = 0; }
+      if (s.judgement) {
+        // Judgement Round: each judge must pick a side, no draws (UCC 9H)
+        const c = s.cards[s.cards.length - 1];
+        endBout(c[0] > c[1] ? "red" : "blue", "Decision (Judgement Round)");
+      } else if (s.round >= s.rounds) {
         const tr = s.cards.reduce((a, c) => a + c[0], 0), tb = s.cards.reduce((a, c) => a + c[1], 0);
-        endBout(tr === tb ? null : tr > tb ? "red" : "blue", tr === tb ? "Draw" : "Decision");
-      } else { s.phase = "break"; s.phaseT = BREAK_S; for (const f of [s.red, s.blue]) { f.act = null; f.queue = null; f.block = false; } emitEvent({ type: "break", round: s.round }); }
+        if (tr === tb) { s.judgement = true; s.rounds++; s.phase = "break"; s.phaseT = BREAK_S; emitEvent({ type: "judgement" }); }
+        else endBout(tr > tb ? "red" : "blue", "Decision");
+      } else { s.phase = "break"; s.phaseT = BREAK_S; emitEvent({ type: "break", round: s.round }); }
       return;
     }
     for (const f of [s.red, s.blue]) {
       const o = other(f);
       if (f.ctrl === "ai") think(f, o, dt);
       f.dodge = Math.max(0, f.dodge - dt); f.dodgeCd = Math.max(0, f.dodgeCd - dt);
+      f.catchT = Math.max(0, f.catchT - dt); f.catchCd = Math.max(0, f.catchCd - dt); f.stunT = Math.max(0, f.stunT - dt);
       f.hitT = Math.max(0, f.hitT - dt); f.counterT = Math.max(0, f.counterT - dt);
       f.sinceHit += dt; if (f.sinceHit > 2.5 && f.hp < 100) f.hp = Math.min(100, f.hp + 0.4 * dt);   // recovers slowly when not being hit
       // movement relative to the opponent
       const du = o.u - f.u, dv = o.v - f.v, L = Math.hypot(du, dv) || 1;
       const fu = du / L, fv = dv / L, lu = -fv, lv = fu;
-      const sp = 1.45 * (0.85 + 0.3 * f.style.pace) * (1 - 0.45 * f.legDmg) * (f.st < 15 ? 0.7 : 1) * (f.act ? 0.3 : 1) * (f.block ? 0.55 : 1) * (f.ctrl === "ai" ? s.diff.speed : 1);
+      const sp = 1.45 * (0.85 + 0.3 * f.style.pace) * (1 - 0.45 * f.legDmg) * (f.st < 15 ? 0.7 : 1) * (f.act ? 0.3 : 1) * (f.block ? 0.55 : 1) * (f.stunT > 0 ? 0.25 : 1) * (f.ctrl === "ai" ? s.diff.speed : 1);
       const iu = f.input.fwd * fu + f.input.side * lu, iv = f.input.fwd * fv + f.input.side * lv;
       const il = Math.hypot(iu, iv);
       const nu = il > 1 ? iu / il : iu, nv = il > 1 ? iv / il : iv;
       f.u += nu * sp * dt; f.v += nv * sp * dt;
+      if (f.pushT > 0) { f.pushT -= dt; f.u += f.pushDir[0] * 1.5 * dt; f.v += f.pushDir[1] * 1.5 * dt; }
       f.u = clamp(f.u, -LIMIT, LIMIT); f.v = clamp(f.v, -LIMIT, LIMIT);
       f.moving = il > 0.1; if (f.moving) f.gait += dt * 10;
       // stamina
@@ -651,6 +617,7 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       if (f.act) {
         const slow = f.st < 20 ? 1.2 : 1;
         f.act.t += dt / (f.act.m.dur * slow);
+        if (f.act.t < f.act.m.a0 * 0.8) lockTarget(f);
         if (!f.act.resolved && f.act.t >= f.act.m.a0) { f.act.resolved = true; resolve(f, o); if (s.phase !== "fight") return; }
         if (f.act && f.act.t >= 1) { f.act = null; if (f.queue) { const q = f.queue; f.queue = null; startMove(f, q); } }
       }
@@ -669,33 +636,17 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       if (toward / dt > 0.25) f.stats.press += dt;
       f.lastU = f.u; f.lastV = f.v;
     }
-    if (Math.hypot(s.red.u, s.red.v) < Math.hypot(s.blue.u, s.blue.v)) s.red.stats.center += dt; else s.blue.stats.center += dt;
+    const redCentre = Math.hypot(s.red.u, s.red.v) < Math.hypot(s.blue.u, s.blue.v);
+    (redCentre ? s.red : s.blue).stats.center += dt; (redCentre ? s.red : s.blue).centerRound += dt;
     s.samples += dt;
   }
 
-  /* ---------- render, camera, trails ---------- */
+  /* ---------- render, camera ---------- */
   function render() {
     const s = bout; if (!s) return;
-    for (const f of [s.red, s.blue]) actors[f.side].last = apply(actors[f.side], f.u, f.v, f.face, rig(f, s.t));
-    trailTick(); driveCamera();
+    for (const f of [s.red, s.blue]) actors[f.side].last = apply(actors[f.side], f.u, f.v, f.face, poseOf(f, s.t));
+    driveCamera();
   }
-  function trailTick() {
-    const s = bout; if (!s || !trailLayer || s.phase !== "fight") return;
-    if (Math.floor(s.t * 2) === s._lastTrail) return;
-    s._lastTrail = Math.floor(s.t * 2);
-    for (const side of ["red", "blue"]) {
-      const f = s[side], p = frame.point(f.u, f.v, FLOOR + 0.03);
-      trail[side].push([p.longitude, p.latitude, p.z]);
-      if (trail[side].length > 180) trail[side].shift();
-      const geom = { type: "polyline", paths: [trail[side]], spatialReference: { wkid: 4326 } };
-      if (trailGraphics[side]) trailGraphics[side].geometry = geom;
-      else {
-        trailGraphics[side] = new Graphic({ geometry: geom, symbol: { type: "line-3d", symbolLayers: [{ type: "line", size: 2, material: { color: [...CORNER[side], 0.7] } }] } });
-        trailLayer.add(trailGraphics[side]);
-      }
-    }
-  }
-  function clearTrails() { trail = { red: [], blue: [] }; for (const k of Object.keys(trailGraphics)) trailLayer.remove(trailGraphics[k]); trailGraphics = {}; }
   const camAt = (pu, pv, pz, tu, tv, tz, fov = 55) => new Camera({ position: frame.point(pu, pv, pz), heading: frame.heading(pu, pv, tu, tv), tilt: frame.tilt(pu, pv, pz, tu, tv, tz), fov });
   function driveCamera() {
     const s = bout; if (!s || camMode === "free") return;
@@ -740,7 +691,7 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       blocking: f.block, act: f.act?.name ?? null, down: !!f.down,
     });
     return {
-      bout: s.meta, mode: s.mode, phase: s.phase, round: s.round, rounds: s.rounds, left: s.left, count: s.count,
+      bout: s.meta, mode: s.mode, phase: s.phase, round: s.round, rounds: s.rounds, judgement: s.judgement, left: s.left, count: s.count,
       paused, playing: !!raf && !paused, gap: gapOf(), red: side(s.red), blue: side(s.blue), cards: s.cards, result: s.result,
       breakLeft: s.phase === "break" ? s.phaseT : 0,
     };
@@ -750,7 +701,7 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
   /* ---------- walkout ---------- */
   let walk = null;
   function walkout(fighter, corner, tunnelU) {
-    stopLoop(); bout = null; clearTrails(); spark.visible = false;
+    stopLoop(); bout = null; spark.visible = false;
     buildActor(corner, lookOf(fighter));
     setVisible(false); setVisible(true, [corner]);
     const a = actors[corner];
@@ -769,8 +720,8 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       const face = k < 1 ? Math.atan2(q[1] - p[1], q[0] - p[0]) : 0;
       walk.st.gait = k < 1 ? (now - walk.t0) / 95 : 0;
       walk.st.celebrate = k < 1 ? 0 : Math.min(1, (now - walk.t0 - walk.dur) / 600);
-      // floor height: z0 of path is above the arena floor; the apply() floor is the canvas, so offset
-      a.last = applyAt(a, u, v, face, rig(walk.st, now / 1000), zz);
+      // zz is the height of the floor under the fighter; apply() is relative to the canvas
+      a.last = apply(a, u, v, face, solve(rig(walk.st, now / 1000)), zz - RING.canvas);
       const back = Math.max(3.0, 4.4 - k * 1.2);
       const cu = u + Math.cos(face) * back, cv = v + Math.sin(face) * back * 0.6 + 0.8;
       view.camera = k < 1 ? camAt(cu, cv, zz + 1.9, u, v, zz + 1.35, 58) : camAt(-8.5, 6.5, 4.4, u, v, zz + 1.2, 55);
@@ -779,11 +730,6 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
     };
     walk.raf = requestAnimationFrame(tick);
   }
-  /** apply() at an arbitrary floor height (walkout runway vs canvas). */
-  function applyAt(a, u, v, face, r, floorZ) {
-    const dz = floorZ - FLOOR;
-    return apply(a, u, v, face, { ...r, dz, h: r.h + dz, fl: [r.fl[0], r.fl[1], r.fl[2] + dz], fr: [r.fr[0], r.fr[1], r.fr[2] + dz] });
-  }
 
   function stopLoop() {
     if (raf) cancelAnimationFrame(raf); raf = 0; last = 0;
@@ -791,9 +737,9 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
   }
 
   return {
-    MOVES,
+    MOVES, REACH,
     load(meta, red, blue, opts = {}) {
-      stopLoop(); clearTrails(); spark.visible = false;
+      stopLoop(); spark.visible = false;
       camSide = null; camSmooth = null; paused = false;
       speed = opts.mode === "watch" ? (opts.speed ?? 1) : 1;
       bout = newBout(meta, red, blue, opts);
@@ -802,18 +748,19 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
       raf = requestAnimationFrame(loop);
       emitEvent({ type: "intro", red: red.name, blue: blue.name });
     },
-    /** Player input. action: a move name, "block", "dodge", or a direction. */
+    /** Player input. action: a move name, "block", "dodge", "catch", or a direction. */
     input(action, down = true) {
       if (!bout || bout.mode !== "play") return;
       const me = bout.red;
       if (action === "block") { me.block = down && !me.act && !me.down; return; }
       if (action === "dodge") { if (down) startDodge(me, me.input.side ? Math.sign(me.input.side) : 0); return; }
+      if (action === "catch") { if (down) startCatch(me); return; }
       if (action === "fwd" || action === "back") { me.input.fwd = down ? (action === "fwd" ? 1 : -1) : (me.input.fwd === (action === "fwd" ? 1 : -1) ? 0 : me.input.fwd); return; }
       if (action === "left" || action === "right") { me.input.side = down ? (action === "left" ? 1 : -1) : (me.input.side === (action === "left" ? 1 : -1) ? 0 : me.input.side); return; }
       if (down && MOVES[action]) startMove(me, action);
     },
-    /** Testing aid: run the bout forward without rendering each step. */
-    fastForward(sec) { if (!bout) return; for (let t = 0; t < sec && bout.phase !== "over"; t += 1 / 60) step(1 / 60); render(); emit(); },
+    /** Testing aid: run the bout forward (posing each step so aims stay current). */
+    fastForward(sec) { if (!bout) return; for (let t = 0; t < sec && bout.phase !== "over"; t += 1 / 60) { step(1 / 60); for (const f of [bout.red, bout.blue]) actors[f.side].last = apply(actors[f.side], f.u, f.v, f.face, poseOf(f, bout.t)); } render(); emit(); },
     pause() { paused = true; emit(); },
     resume() { paused = false; last = 0; emit(); },
     get paused() { return paused; },
@@ -823,8 +770,10 @@ export function createFight({ frame, layer, trailLayer, Graphic, view }) {
     onUpdate(cb) { listeners.push(cb); },
     onEvent(cb) { eventListeners.push(cb); },
     walkout,
-    hide() { stopLoop(); bout = null; setVisible(false); clearTrails(); spark.visible = false; emit(); for (const cb of listeners) cb(null); },
+    hide() { stopLoop(); bout = null; setVisible(false); spark.visible = false; emit(); for (const cb of listeners) cb(null); },
     get active() { return !!bout; },
     get mode() { return bout?.mode ?? null; },
+    /** Debug: the current bout state (for tests). */
+    get state() { return bout; },
   };
 }

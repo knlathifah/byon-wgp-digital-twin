@@ -5,10 +5,16 @@
  *  - The facade follows the building footprint mapped in OpenStreetMap
  *    (way 29203124), so the shell sits exactly where the real arena stands.
  *  - Heights, the seating bowl, the ring and the production rig are MODELLED
- *    from typical arena proportions. They are a plausible layout to explore,
- *    not the official seating chart.
+ *    from typical arena proportions.
+ *  - Ticket categories follow the official BYON World Grand Prix 2026 seat
+ *    map: VVIP Ringside and VIP on the floor, CAT 1 (front rows), CAT 2
+ *    (centre) and CAT 3 along the long sides of the lower tier, CAT 4 at its
+ *    ends, Sky Box and VIP Lounge (corners) at the front of the upper tier,
+ *    CAT 5 behind them. Section boundaries are modelled, not surveyed.
  */
 import { MeshBuilder, rayRadius, mix, rng, DEG } from "./geo.js";
+import { drawFlag } from "./flags.js";
+import { drawSprite } from "./avatar.js";
 
 export const RING = {
   half: 3.65,      // platform 7.3 m square
@@ -18,12 +24,29 @@ export const RING = {
 };
 const WALL_H = 30, ROOF_RISE = 10;
 /** Fighter Wall banner on the south forecourt (position approximate). */
-export const WALL = { u0: -15, u1: 15, v: -68, z0: 0.2, z1: 3.0 };
+export const WALL = { u0: -8.5, u1: 8.5, v: -68, z0: 0.2, z1: 3.0 };
 const FLOOR = { A: 27, B: 19, n: 4 };
 const TUNNEL = { from: 174, to: 186 };            // degrees, west end of the lower bowl
 const LOWER = { rows: 16, z0: 0.9, z1: 10.5, sections: 20, k: 0.40 };
 const CONC = { k: 0.47, z: 10.5 };
 const UPPER = { rows: 15, z0: 13.8, z1: 27, sections: 24 };
+
+/** Ticket categories, coloured as on the official seat map. */
+export const CATS = {
+  vvip:   { name: "VVIP Ringside", color: [146, 64, 232] },
+  vip:    { name: "VIP", color: [226, 24, 32] },
+  cat1:   { name: "CAT 1", color: [34, 222, 236] },
+  cat2:   { name: "CAT 2", color: [44, 214, 44] },
+  cat3:   { name: "CAT 3", color: [244, 222, 34] },
+  cat4:   { name: "CAT 4", color: [36, 96, 226] },
+  lounge: { name: "VIP Lounge", color: [232, 220, 190] },
+  sky:    { name: "Sky Box", color: [238, 34, 124] },
+  cat5:   { name: "CAT 5", color: [255, 124, 18] },
+};
+export const CAT_ORDER = ["vvip", "vip", "cat1", "cat2", "cat3", "cat4", "lounge", "sky", "cat5"];
+const CAT1_ROWS = 4, SKY_ROWS = 6;
+const n360 = (a) => ((a % 360) + 360) % 360;
+const between = (a, lo, hi) => { a = n360(a); return lo <= hi ? a >= lo && a <= hi : a >= lo || a <= hi; };
 
 const C = {
   ringside: [236, 186, 60], lower: [214, 30, 52], upper: [112, 122, 146],
@@ -33,6 +56,17 @@ const C = {
   red: [200, 16, 46], blue: [20, 70, 200], canvas: [22, 24, 34],
 };
 const CROWD = [[30, 30, 34], [200, 16, 46], [240, 240, 240], [24, 40, 90], [70, 70, 74], [160, 20, 30], [230, 200, 60], [90, 30, 40], [45, 60, 50]];
+const HAIR = [[22, 18, 16], [34, 26, 20], [48, 36, 26], [18, 18, 20], [60, 44, 30], [205, 205, 200], [28, 28, 30]];   // seen from the rows behind
+const SKIN = [[196, 150, 120], [170, 122, 92], [214, 172, 140], [140, 98, 70]];
+/** A box between two bearings and two radii (a crowd figure in the bowl): front, back, sides and top. */
+function wedge(mb, a0, a1, r0, r1, z0, z1, front, back, side, top) {
+  const P = (r, a, z) => [r * Math.cos(a), r * Math.sin(a), z];
+  mb.quad("seat", P(r0, a0, z0), P(r0, a1, z0), P(r0, a1, z1), P(r0, a0, z1), front);
+  mb.quad("seat", P(r1, a1, z0), P(r1, a0, z0), P(r1, a0, z1), P(r1, a1, z1), back);
+  mb.quad("seat", P(r1, a0, z0), P(r0, a0, z0), P(r0, a0, z1), P(r1, a0, z1), side);
+  mb.quad("seat", P(r0, a1, z0), P(r1, a1, z0), P(r1, a1, z1), P(r0, a1, z1), side);
+  mb.quad("seat", P(r0, a0, z1), P(r0, a1, z1), P(r1, a1, z1), P(r1, a0, z1), top);
+}
 
 /** Sightline score 0-100 for an eye at horizontal distance d and height z above the floor. */
 export function sightScore(d, zEye) {
@@ -81,29 +115,58 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
 
   /* ---------- section geometry ---------- */
   function defineSections() {
+    // lower tier: long-side sections split into CAT 1 (front rows) and CAT 2 / CAT 3 behind; ends are CAT 4
     const lowSpan = 360 - (TUNNEL.to - TUNNEL.from);
     const lw = lowSpan / LOWER.sections;
     for (let i = 0; i < LOWER.sections; i++) {
-      const a0 = TUNNEL.to + i * lw, a1 = a0 + lw;
-      sections.push({ id: String(101 + i), tier: "lower", a0, a1 });
+      const a0 = TUNNEL.to + i * lw, a1 = a0 + lw, mid = n360((a0 + a1) / 2), id = String(101 + i);
+      const side = between(mid, 35, 145) || between(mid, 215, 325);
+      if (side) {
+        const centre = Math.abs(mid - 90) <= 22 || Math.abs(mid - 270) <= 22;
+        sections.push({ id: id + "F", sec: id, tier: "lower", a0, a1, row0: 0, row1: CAT1_ROWS, cat: "cat1" });
+        sections.push({ id, sec: id, tier: "lower", a0, a1, row0: CAT1_ROWS, row1: LOWER.rows, cat: centre ? "cat2" : "cat3" });
+      } else sections.push({ id, sec: id, tier: "lower", a0, a1, row0: 0, row1: LOWER.rows, cat: "cat4" });
     }
+    // upper tier: Sky Box along the sides and ends, VIP Lounge in the corners, CAT 5 behind
     const uw = 360 / UPPER.sections, start = 180 + uw / 2;
     for (let i = 0; i < UPPER.sections; i++) {
-      const a0 = start + i * uw;
-      sections.push({ id: String(201 + i), tier: "upper", a0, a1: a0 + uw });
+      const a0 = start + i * uw, a1 = a0 + uw, mid = n360((a0 + a1) / 2), id = String(201 + i);
+      const corner = between(mid, 20, 50) || between(mid, 130, 160) || between(mid, 200, 230) || between(mid, 310, 340);
+      sections.push({ id: id + "F", sec: id, tier: "upper", a0, a1, row0: 0, row1: SKY_ROWS, cat: corner ? "lounge" : "sky" });
+      sections.push({ id, sec: id, tier: "upper", a0, a1, row0: SKY_ROWS, row1: UPPER.rows, cat: "cat5" });
     }
-    // floor blocks around the ring: [u0,u1,v0,v1, rows along u?]
+    // floor: VVIP Ringside around the ring, VIP beyond it (the walkout runway runs in from the west)
     const floor = [
-      { id: "RS-N", name: "Ringside North", u: [-12, 12], v: [7.5, 15.5], facing: "v" },
-      { id: "RS-S", name: "Ringside South", u: [-12, 12], v: [-15.5, -8.5], facing: "v" },
-      { id: "RS-E", name: "Ringside East", u: [7.5, 22.5], v: [-6.5, 6.5], facing: "u" },
-      { id: "RS-W1", name: "Ringside West (north of walkout)", u: [-22.5, -7.5], v: [2.2, 6.5], facing: "u" },
-      { id: "RS-W2", name: "Ringside West (south of walkout)", u: [-22.5, -7.5], v: [-6.5, -2.2], facing: "u" },
+      { id: "VVIP-N", cat: "vvip", name: "VVIP Ringside North", u: [-3.6, 3.6], v: [4.3, 6.3], facing: "v" },
+      { id: "VVIP-S", cat: "vvip", name: "VVIP Ringside South", u: [-3.6, 3.6], v: [-6.5, -4.3], facing: "v" },
+      { id: "VVIP-E", cat: "vvip", name: "VVIP Ringside East", u: [5.3, 7.5], v: [-3.6, 3.6], facing: "u" },
+      { id: "VVIP-W1", cat: "vvip", name: "VVIP Ringside West (north of walkout)", u: [-7.5, -5.3], v: [1.9, 3.9], facing: "u" },
+      { id: "VVIP-W2", cat: "vvip", name: "VVIP Ringside West (south of walkout)", u: [-7.5, -5.3], v: [-3.9, -1.9], facing: "u" },
+      { id: "VIP-N", cat: "vip", name: "VIP North", u: [-14, 14], v: [7.6, 15.6], facing: "v" },
+      { id: "VIP-S", cat: "vip", name: "VIP South", u: [-14, 14], v: [-15.6, -8.6], facing: "v" },
+      { id: "VIP-E", cat: "vip", name: "VIP East", u: [9, 22.5], v: [-6.5, 6.5], facing: "u" },
+      { id: "VIP-W1", cat: "vip", name: "VIP West (north of walkout)", u: [-22.5, -9], v: [2.2, 6.5], facing: "u" },
+      { id: "VIP-W2", cat: "vip", name: "VIP West (south of walkout)", u: [-22.5, -9], v: [-6.5, -2.2], facing: "u" },
     ];
     for (const f of floor) sections.push({ ...f, tier: "floor" });
-
-    for (const s of sections) Object.assign(s, measureSection(s));
+    for (const s of sections) {
+      s.catName = CATS[s.cat].name;
+      s.name ??= `${s.catName} · Section ${s.sec}${s.cat === "cat1" || s.cat === "sky" || s.cat === "lounge" ? " (front rows)" : ""}`;
+      Object.assign(s, measureSection(s));
+    }
     finishEgress();
+  }
+
+  /** Top-down outline of a section (u, v), for the seat map. */
+  function outline(s) {
+    if (s.tier === "floor") return [[s.u[0], s.v[0]], [s.u[1], s.v[0]], [s.u[1], s.v[1]], [s.u[0], s.v[1]]];
+    const n = 6, a0 = (s.a0 + 0.6) * DEG, a1 = (s.a1 - 0.6) * DEG, inner = [], outer = [];
+    for (let k = 0; k <= n; k++) {
+      const p = a0 + ((a1 - a0) * k) / n, t = tierSpan(s, p);
+      const r = (i) => t.r0 + ((t.r1 - t.r0) * i) / t.rows;
+      inner.push(polar(r(s.row0), p, 0).slice(0, 2)); outer.push(polar(r(s.row1), p, 0).slice(0, 2));
+    }
+    return inner.concat(outer.reverse());
   }
 
   function egress(s, r, phi, seats, t) {
@@ -114,8 +177,8 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     const concourseWalk = ringR * best * DEG + (wallR(phi) - ringR);
     let width, flow, inside;
     if (s.tier === "floor") { width = 3.0; flow = EGRESS.levelFlow; inside = r * 0.6; }
-    else if (s.tier === "lower") { width = 2.4; flow = EGRESS.stairFlow; inside = (t.rows / 2) * 0.85 * 1.4; }
-    else { width = 3.2; flow = EGRESS.stairFlow; inside = (t.rows / 2) * 0.9 * 1.5; }
+    else if (s.tier === "lower") { width = 2.4; flow = EGRESS.stairFlow; inside = ((s.row0 + s.row1) / 2) * 0.85 * 1.4; }
+    else { width = 3.2; flow = EGRESS.stairFlow; inside = ((s.row0 + s.row1) / 2) * 0.9 * 1.5; }
     return { gate, exitWidth: width, egressVom: seats / (width * flow), egressWalk: (inside / 0.5 + concourseWalk / 1.1) / 60 };
   }
   /** Sections that share a gate queue at it: the slower of the two queues dominates. */
@@ -143,31 +206,34 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
       const rows = Math.floor(depth / 1.0), seats = rows * Math.floor(span / 0.55);
       const cu = (s.u[0] + s.u[1]) / 2, cv = (s.v[0] + s.v[1]) / 2;
       // eye: front-middle row facing the ring
-      const fu = s.facing === "u" ? (cu > 0 ? s.u[0] + 2.5 : s.u[1] - 2.5) : cu;
-      const fv = s.facing === "v" ? (cv > 0 ? s.v[0] + 2.5 : s.v[1] - 2.5) : cv;
+      const inset = Math.min(2.5, depth * 0.35);
+      const fu = s.facing === "u" ? (cu > 0 ? s.u[0] + inset : s.u[1] - inset) : cu;
+      const fv = s.facing === "v" ? (cv > 0 ? s.v[0] + inset : s.v[1] - inset) : cv;
       const eye = [fu, fv, 0.45 + 0.75];
       const sc = sightScore(Math.hypot(fu, fv), eye[2]);
-      return { rows, seats, eye, ...sc, zone: "Ringside (floor)", ...egress(s, Math.hypot(cu, cv), Math.atan2(cv, cu), seats) };
+      return { rows, seats, eye, ...sc, zone: `${s.catName} (floor)`, ...egress(s, Math.hypot(cu, cv), Math.atan2(cv, cu), seats) };
     }
     const am = ((s.a0 + s.a1) / 2) * DEG;
     const t = tierSpan(s, am);
-    const midRow = Math.floor(t.rows / 2);
-    const r = t.r0 + ((t.r1 - t.r0) * (midRow + 0.5)) / t.rows;
+    const midRow = Math.floor((s.row0 + s.row1) / 2);
+    // eye at the front edge of the row, so neighbours in the same row sit beside and behind it
+    const r = t.r0 + ((t.r1 - t.r0) * (midRow + 0.12)) / t.rows;
     const z = t.z0 + ((t.z1 - t.z0) * (midRow + 1)) / t.rows + 0.45 + 0.75;
     const [u, v] = polar(r, am, 0);
     let seats = 0;
-    for (let i = 0; i < t.rows; i++) {
+    for (let i = s.row0; i < s.row1; i++) {
       const rr = t.r0 + ((t.r1 - t.r0) * (i + 0.5)) / t.rows;
       seats += Math.floor((rr * (s.a1 - s.a0 - 1.2) * DEG) / 0.5);
     }
     const sc = sightScore(Math.hypot(u, v), z);
-    return { rows: t.rows, seats, eye: [u, v, z], phi: am, ...sc, zone: s.tier === "lower" ? "Lower bowl" : "Upper bowl", ...egress(s, Math.hypot(u, v), am, seats, t) };
+    const zone = `${s.catName} · ${s.tier === "lower" ? "lower tier" : "upper tier"}`;
+    return { rows: s.row1 - s.row0, seats, eye: [u, v, z], phi: am, ...sc, zone, ...egress(s, Math.hypot(u, v), am, seats, t) };
   }
 
   function buildSection(s) {
     const mb = new MeshBuilder(frame);
-    const R = rng(Number(s.id.replace(/\D/g, "")) * 7919 + (s.tier === "floor" ? s.id.length * 31 : 0));
-    const zoneCol = C[s.tier === "floor" ? "ringside" : s.tier];
+    const R = rng((Number(s.id.replace(/\D/g, "")) || 1) * 7919 + s.id.length * 31);
+    const zoneCol = CATS[s.cat].color;
     const crowd = state.mode === "crowd";
     const seatCol = (score) => state.mode === "sight" ? scoreColor(score) : state.mode === "egress" ? egressColor(s.egress) : zoneCol;
 
@@ -183,8 +249,9 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
           mb.box("seat", u0, u1, v0, v1, 0, 0.45, seatCol(sc), { bottom: false });
           if (crowd && R() < 0.9) {
             const col = CROWD[Math.floor(R() * CROWD.length)];
-            mb.box("seat", u0 + 0.05, u1 - 0.05, v0 + 0.08, v1 - 0.12, 0.45, 1.2, col);
-            mb.box("seat", u0 + 0.13, u1 - 0.13, v0 + 0.14, v1 - 0.2, 1.2, 1.42, [196, 150, 120]);
+            mb.box("seat", u0 + 0.05, u1 - 0.05, v0 + 0.08, v1 - 0.12, 0.45, 1.18, col);
+            mb.box("seat", u0 + 0.15, u1 - 0.15, v0 + 0.15, v1 - 0.2, 1.2, 1.4, SKIN[Math.floor(R() * SKIN.length)]);
+            mb.box("seat", u0 + 0.14, u1 - 0.14, v0 + 0.14, v1 - 0.19, 1.4, 1.45, HAIR[Math.floor(R() * HAIR.length)]);
           }
         }
       }
@@ -196,7 +263,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     const a0 = (s.a0 + gap) * DEG, a1 = (s.a1 - gap) * DEG;
     const mid = (a0 + a1) / 2;
     const t0 = tierSpan(s, mid);
-    for (let row = 0; row < t0.rows; row++) {
+    for (let row = s.row0; row < s.row1; row++) {
       for (let k = 0; k < segs; k++) {
         const pA = a0 + ((a1 - a0) * k) / segs, pB = a0 + ((a1 - a0) * (k + 1)) / segs;
         const tA = tierSpan(s, pA), tB = tierSpan(s, pB);
@@ -224,15 +291,14 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
           const rin1 = rAin + (rBin - rAin) * f1, rout1 = rAout + (rBout - rAout) * f1;
           mb.quad("seat", polar(rin, ph0, zHi), polar(rin1, ph1, zHi), polar(rout1, ph1, zHi), polar(rout, ph0, zHi), mix(zoneCol, [0, 0, 0], 0.35));
           if (R() < 0.86) {
-            const col = CROWD[Math.floor(R() * CROWD.length)];
-            const pm0 = ph0 + (ph1 - ph0) * 0.15, pm1 = ph1 - (ph1 - ph0) * 0.15;
-            const rf = rin + (rout - rin) * 0.25, rb = rin + (rout - rin) * 0.7;
-            const h = 0.75 + R() * 0.15;
-            // torso: front, top and two sides
-            mb.quad("seat", polar(rf, pm0, zHi), polar(rf, pm1, zHi), polar(rf, pm1, zHi + h), polar(rf, pm0, zHi + h), col);
-            mb.quad("seat", polar(rf, pm0, zHi + h), polar(rf, pm1, zHi + h), polar(rb, pm1, zHi + h), polar(rb, pm0, zHi + h), [190, 145, 115]);
-            mb.quad("seat", polar(rb, pm0, zHi), polar(rf, pm0, zHi), polar(rf, pm0, zHi + h), polar(rb, pm0, zHi + h), col);
-            mb.quad("seat", polar(rf, pm1, zHi), polar(rb, pm1, zHi), polar(rb, pm1, zHi + h), polar(rf, pm1, zHi + h), col);
+            const col = CROWD[Math.floor(R() * CROWD.length)], hair = HAIR[Math.floor(R() * HAIR.length)];
+            const skin = SKIN[Math.floor(R() * SKIN.length)];
+            const pm0 = ph0 + (ph1 - ph0) * 0.15, pm1 = ph1 - (ph1 - ph0) * 0.15, pmid = (pm0 + pm1) / 2, hw = (pm1 - pm0) * 0.24;
+            const rf = rin + (rout - rin) * 0.25, rb = rin + (rout - rin) * 0.62;
+            const h = 0.78 + R() * 0.14, sh = zHi + h - 0.24;
+            // shoulders and torso, then a narrower head: from the rows behind you see hair, not a flat block
+            wedge(mb, pm0, pm1, rf, rb, zHi, sh, col, mix(col, [0, 0, 0], 0.25), col, mix(col, [0, 0, 0], 0.1));
+            wedge(mb, pmid - hw, pmid + hw, rf + (rb - rf) * 0.18, rb - (rb - rf) * 0.12, sh + 0.02, zHi + h, skin, hair, mix(skin, hair, 0.5), hair);
           }
         }
       }
@@ -371,46 +437,54 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
   }
 
   /* ---------- Fighter Wall banner (outside the arena) ---------- */
+  /** Banner texture: tall arched panels (about 1 : 3.4) like the real Fighter Wall, name running up each panel. */
   function fighterWallTexture(list, countries) {
-    const W = 4096, H = 384, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const W = 4096, H = Math.round((W * (WALL.z1 - WALL.z0)) / (WALL.u1 - WALL.u0)), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
-    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2a2410"); bg.addColorStop(0.55, "#5a4716"); bg.addColorStop(1, "#8a6b1c");
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1c170b"); bg.addColorStop(0.5, "#3a2e12"); bg.addColorStop(1, "#5c4818");
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    x.fillStyle = "rgba(0,0,0,0.35)"; x.fillRect(0, 0, W, 36);
-    const n = list.length, logoW = 560, pad = 22;
-    const pw = (W - logoW - pad * (n + 2)) / n, ph = H - 70;
-    const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px, py + h); x.lineTo(px, py + r); x.arcTo(px, py, px + r, py, r); x.arcTo(px + w, py, px + w, py + r, r); x.lineTo(px + w, py + h); x.closePath(); };
-    let px = pad;
+    const top = 64, n = list.length, ph = H - top - 22, pw = Math.round(ph / 3.4), gap = 26, logoW = 720;
+    const total = n * pw + (n + 1) * gap + logoW;
+    let px = (W - total) / 2 + gap;
+    const arch = (X, Y, w, h) => { const r = w / 2; x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X, Y + r); x.arc(X + r, Y + r, r, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); };
     list.forEach((f, i) => {
       if (i === n / 2) {
         const logo = images.fullLogo;
-        if (logo) { const h = H - 50, w = (h * logo.width) / logo.height; x.drawImage(logo, px + (logoW - w) / 2, 42, w, h); }
-        px += logoW + pad;
+        if (logo) { const h = ph * 0.82, w = (h * logo.width) / logo.height; x.drawImage(logo, px + (logoW - w) / 2, top + (ph - h) / 2, w, h); }
+        px += logoW + gap;
       }
-      const py = 52;
-      const g = x.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, "#3b3114"); g.addColorStop(1, "#b08a2a");
-      rr(px, py, pw, ph, pw * 0.45); x.fillStyle = g; x.fill();
-      x.save(); rr(px, py, pw, ph, pw * 0.45); x.clip();
-      const img = images.faces[f.id];
-      if (img) { const iw = pw * 1.05, ih = (iw * img.height) / img.width; x.globalAlpha = 0.98; x.drawImage(img, px + (pw - iw) / 2, py + 64, iw, ih); x.globalAlpha = 1; }
-      const fade = x.createLinearGradient(0, py + ph * 0.55, 0, py + ph); fade.addColorStop(0, "rgba(176,138,42,0)"); fade.addColorStop(1, "rgba(176,138,42,0.95)");
-      x.fillStyle = fade; x.fillRect(px, py, pw, ph);
+      const py = top;
+      const g = x.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, "#241d0c"); g.addColorStop(0.4, "#3d3112"); g.addColorStop(0.75, "#7a5f1c"); g.addColorStop(1, "#b9912c");
+      arch(px, py, pw, ph); x.fillStyle = g; x.fill();
+      x.save(); arch(px, py, pw, ph); x.clip();
+      // pixel-art fighter under the flag, with a shadow at its feet
+      const sw = pw * 1.12, sh = sw * 1.5, sx = px + (pw - sw) / 2 + pw * 0.04, sy = py + pw * 0.56;
+      x.fillStyle = "rgba(0,0,0,0.35)"; x.beginPath(); x.ellipse(px + pw / 2, sy + sh * 0.965, pw * 0.36, pw * 0.05, 0, 0, Math.PI * 2); x.fill();
+      drawSprite(x, f, sx, sy, sw, sh);
+      // arena outline at the foot of the panel
+      x.strokeStyle = "rgba(240,207,106,0.45)"; x.lineWidth = 3;
+      const bx = px + pw * 0.15, bw = pw * 0.7, by = py + ph - 16;
+      x.beginPath(); x.moveTo(bx - 8, by); x.lineTo(bx + bw + 8, by); x.moveTo(bx, by); x.lineTo(bx, by - 26); x.lineTo(bx + bw, by - 26); x.lineTo(bx + bw, by);
+      x.moveTo(bx + 6, by - 26); x.quadraticCurveTo(bx + bw / 2, by - 62, bx + bw - 6, by - 26); x.stroke();
       x.restore();
-      rr(px, py, pw, ph, pw * 0.45); x.strokeStyle = "#f0cf6a"; x.lineWidth = 3; x.stroke();
+      arch(px, py, pw, ph); x.strokeStyle = "#f0cf6a"; x.lineWidth = 5; x.stroke();
       // flag
-      const cols = countries[f.country]?.colors ?? ["#888"], fw = pw * 0.42, fh = 26, fx = px + (pw - fw) / 2, fy = py + 22;
-      cols.forEach((c, k) => { x.fillStyle = c; x.fillRect(fx, fy + (fh / cols.length) * k, fw, fh / cols.length + 0.5); });
-      // name
-      x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "alphabetic";
-      const parts = (f.nickname && f.id === "kkcal" ? "KKCAL" : f.name.toUpperCase()).split(" ");
-      x.font = `700 ${Math.round(pw * 0.2)}px ${DISPLAY}`;
-      const l1 = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0], l2 = parts.length > 1 ? parts[parts.length - 1] : "";
-      x.fillText(l1, px + pw / 2, py + ph - (l2 ? 40 : 18), pw - 10);
-      if (l2) x.fillText(l2, px + pw / 2, py + ph - 12, pw - 10);
-      px += pw + pad;
+      const fw = pw * 0.46, fh = fw / 1.5, fx = px + (pw - fw) / 2, fy = py + pw * 0.16;
+      x.fillStyle = "rgba(0,0,0,0.35)"; x.fillRect(fx + 2, fy + 3, fw, fh);
+      drawFlag(x, f.country, countries[f.country]?.colors, fx, fy, fw, fh);
+      // name, reading bottom to top, two lines like the banner
+      const parts = (f.id === "kkcal" ? "KKCAL" : f.name.toUpperCase()).split(" ");
+      const lines = parts.length > 1 ? [parts.slice(0, -1).join(" "), parts[parts.length - 1]] : [parts[0]];
+      x.save(); x.translate(px + pw / 2, py + ph - 34); x.rotate(-Math.PI / 2);
+      x.fillStyle = "#fff"; x.textAlign = "left"; x.textBaseline = "middle"; x.shadowColor = "rgba(0,0,0,0.5)"; x.shadowBlur = 6;
+      const fs = Math.round(pw * 0.24), maxLen = ph * 0.3;
+      x.font = `700 ${fs}px ${DISPLAY}`;
+      lines.forEach((l, k) => x.fillText(l, 0, (k - (lines.length - 1) / 2) * fs * 1.02, maxLen));
+      x.restore();
+      px += pw + gap;
     });
-    x.fillStyle = "#f3d27a"; x.font = `600 24px ${DISPLAY}`; x.textAlign = "left"; x.fillText("BYON WORLD GRAND PRIX 2026 · FIGHTER WALL", 28, 26);
-    x.textAlign = "right"; x.fillText("INDONESIA ARENA · 12.12.2026", W - 28, 26);
+    x.fillStyle = "#f3d27a"; x.font = `600 30px ${DISPLAY}`; x.textAlign = "left"; x.textBaseline = "middle"; x.fillText("BYON WORLD GRAND PRIX 2026 · FIGHTER WALL", 40, top / 2);
+    x.textAlign = "right"; x.fillText("INDONESIA ARENA · 12.12.2026", W - 40, top / 2);
     return cv;
   }
   function buildFighterWall() {
@@ -543,7 +617,6 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
     const jobs = [loadImg(base + "brand/byon-wgp-logo-ring.webp").then((im) => { images.ringLogo = im; }),
       loadImg(base + "brand/byon-wgp-logo-full-720.webp").then((im) => { images.fullLogo = im; })];
     const list = roster ? roster.fighterWallOrder.map((id) => roster.fighters.find((f) => f.id === id)) : [];
-    for (const f of list) jobs.push(loadImg(new URL("../" + f.photo, import.meta.url).href).then((im) => { images.faces[f.id] = im; }));
     await wait(Promise.all(jobs), 6000);
     textures.ring = ringTexture();
     textures.screen = screenTexture();
@@ -556,6 +629,7 @@ export function createArena({ frame, footprintLonLat, layer, Graphic, roster = n
   return {
     init,
     sections,
+    outline,
     graphics: g,
     state,
     footprint: foot,
