@@ -46,7 +46,7 @@ const { spriteURL } = await import("./avatar.js");
 const { createFight, MOVES } = await import("./fight.js");
 
 progress(22, "Loading event and fighter data…");
-const [EVENT, ROSTER, CTX] = await Promise.all(["event", "fighters", "context"].map((n) => fetch(`./data/${n}.json`).then((r) => r.json())));
+const [EVENT, ROSTER, CTX] = await Promise.all(["event", "fighters", "context"].map((n) => fetch(`./data/${n}.json${new URL(import.meta.url).search}`).then((r) => r.json())));
 const FIGHTERS = Object.fromEntries(ROSTER.fighters.map((f) => [f.id, f]));
 const BOUTS = ROSTER.divisions.flatMap((d) => d.quarterfinals.map((q) => ({ ...q, division: d })));
 const shortName = (f) => (f.id === "kkcal" ? "Kkcal" : f.name);
