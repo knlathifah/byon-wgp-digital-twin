@@ -642,9 +642,9 @@ h3 { font-size: 30px; line-height: 1.05; }
   body.dock-open { --dock-used: calc(var(--dock-w) + 16px); }
   .dock { transform: translateX(calc(100% + 32px)); visibility: hidden; transition: transform 0.3s ease, visibility 0s linear 0.3s, opacity 0.6s; }
   body.dock-open .dock { transform: none; visibility: visible; transition: transform 0.3s ease, visibility 0s, opacity 0.6s; }
-  .dock__close { position: absolute; top: 1px; right: 1px; z-index: 2; width: 44px; height: 48px; display: grid; place-items: center; border: 0; border-left: 1px solid var(--line); border-radius: 0 var(--radius) 0 0; background: var(--glass); color: var(--muted); }
+  .dock__close { flex: none; width: 44px; min-height: 48px; display: grid; place-items: center; border: 0; border-left: 1px solid var(--line); border-radius: 0 var(--radius) 0 0; background: transparent; color: var(--muted); }
   .dock__close:hover { background: var(--glass-2); color: var(--ink); }
-  .tabs { padding-right: 44px; }
+  .dock .tabs { padding-right: 20px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
   .layers { right: calc(var(--dock-used) + 16px); }
 
   .viewbar { right: auto; width: 248px; padding: 0; display: flex; flex-direction: column-reverse; }
@@ -672,3 +672,6 @@ h3 { font-size: 30px; line-height: 1.05; }
   .viewtoggle, .dock__close, .tb-nav { display: none; }
   .tb-row { display: contents; }
 }
+
+.dock__head { display: flex; align-items: stretch; flex: none; border-bottom: 1px solid var(--line); }
+.dock__head .tabs { flex: 1; min-width: 0; border-bottom: 0; }
