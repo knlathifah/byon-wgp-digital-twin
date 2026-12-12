@@ -88,7 +88,17 @@ const padUI = () => {
   view.padding = narrow ? { top: 60, left: 0, right: 0, bottom: 100 } : { top: 64, left: 96, right: dockOpen ? dock - 16 : 0, bottom: 60 };
 };
 padUI(); addEventListener("resize", padUI);
-new MutationObserver(padUI).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+// The layers card moves below the time bar whenever the two would overlap.
+const placeLayers = () => {
+  const L = $(".layers"), T = $(".timebar");
+  L.style.top = "";
+  if (innerWidth <= 760) return;
+  const t = T.getBoundingClientRect(), l = L.getBoundingClientRect();
+  if (t.right + 12 > l.left && t.bottom + 8 > l.top) L.style.top = `${Math.round(t.bottom + 8)}px`;
+};
+new MutationObserver(() => { padUI(); placeLayers(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+new ResizeObserver(placeLayers).observe($(".timebar"));
+addEventListener("resize", placeLayers);
 // Zoom, pan/rotate and compass live in the time bar. The default controls stay if the widgets fail to load.
 try {
   const [Zoom, NavigationToggle, Compass] = await Promise.all(["widgets/Zoom", "widgets/NavigationToggle", "widgets/Compass"].map(load));
