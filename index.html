@@ -300,13 +300,19 @@
   <div id="callout" class="callout" aria-live="assertive"></div>
   <div id="ticker" class="ticker" aria-hidden="true"></div>
   <div id="pad" class="pad" aria-label="Fight controls">
-    <div class="dpad">
-      <button type="button" data-in="fwd" aria-label="Step in">▲</button>
-      <button type="button" data-in="left" aria-label="Circle left">◀</button>
-      <button type="button" data-in="right" aria-label="Circle right">▶</button>
-      <button type="button" data-in="back" aria-label="Step back">▼</button>
+    <div class="pad__l">
+      <div class="dpad">
+        <button type="button" data-in="fwd" aria-label="Step in">▲</button>
+        <button type="button" data-in="left" aria-label="Circle left">◀</button>
+        <button type="button" data-in="right" aria-label="Circle right">▶</button>
+        <button type="button" data-in="back" aria-label="Step back">▼</button>
+      </div>
+      <div class="mcol" id="movesL" aria-label="Left-side techniques"></div>
     </div>
     <div class="moves" id="moves"></div>
+    <div class="pad__r">
+      <div class="mcol" id="movesR" aria-label="Right-side techniques"></div>
+    </div>
   </div>
   <div id="result" class="result-card" hidden role="dialog" aria-labelledby="resTitle">
     <p class="kicker" id="resKicker"></p>
@@ -322,6 +328,6 @@
 <footer class="credit">Created by <b class="credit-name"></b><span class="credit__sep" aria-hidden="true">·</span>Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener" title="Live Jakarta weather and the fight-night forecast come from Open-Meteo, CC BY 4.0">Open-Meteo</a><span class="credit__sep credit__sep--end" aria-hidden="true">|</span></footer>
 
 <noscript><p class="noscript">This digital twin needs JavaScript and WebGL2.</p></noscript>
-<script type="module" src="./js/main.js?v=20261212-9"></script>
+<script type="module" src="./js/main.js?v=20261212-10"></script>
 </body>
 </html>

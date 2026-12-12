@@ -653,21 +653,27 @@ $("#resClose").addEventListener("click", () => { $("#result").hidden = true; });
 
 /* keyboard + on-screen pad: every technique, left and right */
 const MOVE_GROUPS = [["punch", "Punches"], ["kick", "Kicks"], ["close", "Knees & elbows"], ["special", "Specials"]];
-const sideName = (id, m) => (id === "jab" ? "Jab" : id === "cross" ? "Cross" : m.row === "Special" ? m.label : m.side === "L" ? "Left" : "Right");
+const moveLabel = (id, m) => (id === "jab" ? "Jab" : id === "cross" ? "Cross" : m.row === "Special" ? m.label : m.row);
 function moveRows(group) {
   const rows = new globalThis.Map();
   for (const [id, m] of Object.entries(MOVES)) if (m.group === group) { if (!rows.has(m.row)) rows.set(m.row, {}); rows.get(m.row)[m.row === "Special" ? id : m.side] = [id, m]; }
   return rows;
 }
-const moveBtn = ([id, m], wide = false) => `<button type="button" data-in="${id}" class="${m.group}${wide ? " wide" : ""}${m.adv ? " adv" : ""}" title="${esc(m.label)}${m.adv ? " (advanced technique)" : ""}">${esc(sideName(id, m))}<kbd>${esc(m.key === " " ? "Space" : m.key.toUpperCase())}</kbd></button>`;
+const moveBtn = ([id, m]) => `<button type="button" data-in="${id}" class="mv ${m.group}${m.adv ? " adv" : ""}" title="${esc(m.label)}${m.adv ? " (advanced technique)" : ""}">${esc(moveLabel(id, m))}<kbd>${esc(m.key === " " ? "Space" : m.key.toUpperCase())}</kbd></button>`;
+// Left-side techniques go on the left of the screen, right-side ones on the right. Specials are split in half.
+function sideCells(group, side) {
+  const rows = [...moveRows(group)];
+  if (group === "special") { const all = rows.flatMap(([, s]) => Object.values(s)); const half = Math.ceil(all.length / 2); return side === "L" ? all.slice(0, half) : all.slice(half); }
+  return rows.map(([, s]) => s[side] ?? null);
+}
+const sideHtml = (side) => MOVE_GROUPS.map(([g], i) => `<div class="mgroup" data-group="${g}"${i ? " hidden" : ""}>${sideCells(g, side).map((c) => (c ? moveBtn(c) : `<span class="ph" aria-hidden="true"></span>`)).join("")}</div>`).join("");
+$("#movesL").innerHTML = sideHtml("L");
+$("#movesR").innerHTML = sideHtml("R");
 $("#moves").innerHTML = `<div class="mtabs" role="tablist" aria-label="Technique groups">${MOVE_GROUPS.map(([g, n], i) => `<button type="button" role="tab" data-group="${g}" aria-selected="${i === 0}">${n}</button>`).join("")}</div>`
-  + MOVE_GROUPS.map(([g], i) => `<div class="mgroup" data-group="${g}"${i ? " hidden" : ""}>${[...moveRows(g)].map(([row, sides]) => g === "special"
-    ? Object.values(sides).map((x) => `<div class="mrow single">${moveBtn(x, true)}</div>`).join("")
-    : `<div class="mrow"><span>${esc(row)}</span>${sides.L && sides.R ? moveBtn(sides.L) + moveBtn(sides.R) : moveBtn(sides.L ?? sides.R, true)}</div>`).join("")}</div>`).join("")
-  + `<div class="mrow def"><button type="button" data-in="block" class="def">Block<kbd>Space</kbd></button><button type="button" data-in="dodge" class="def">Slip<kbd>Shift</kbd></button><button type="button" data-in="catch" class="def">Catch<kbd>;</kbd></button></div>`;
+  + `<div class="mdef"><button type="button" data-in="block" class="def">Block<kbd>Space</kbd></button><button type="button" data-in="dodge" class="def">Slip<kbd>Shift</kbd></button><button type="button" data-in="catch" class="def">Catch<kbd>;</kbd></button></div>`;
 function showMoveGroup(g) {
   $$("#moves .mtabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.group === g));
-  $$("#moves .mgroup").forEach((el) => { el.hidden = el.dataset.group !== g; });
+  $$("#pad .mgroup").forEach((el) => { el.hidden = el.dataset.group !== g; });
 }
 $("#moves .mtabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showMoveGroup(b.dataset.group); });
 // controls help, generated from the same table
@@ -693,7 +699,7 @@ addEventListener("keydown", keyHandler, { capture: true });
 addEventListener("keyup", keyHandler, { capture: true });
 for (const b of $$("#pad [data-in]")) {
   const act = b.dataset.in;
-  const down = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add("on"); fight.input(act, true); };
+  const down = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add("on"); navigator.vibrate?.(8); fight.input(act, true); };
   const up = () => { if (!b.classList.contains("on")) return; b.classList.remove("on"); fight.input(act, false); };
   b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up);
   b.addEventListener("contextmenu", (e) => e.preventDefault());
