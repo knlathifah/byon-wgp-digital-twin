@@ -15,6 +15,8 @@ function progress(pct, msg) {
   if (msg) $("#loadmsg").textContent = msg;
 }
 $$(".credit-name").forEach((el) => { el.textContent = CREDIT.name; });
+const fitCredit = () => document.documentElement.style.setProperty("--credit-w", `${Math.ceil($(".credit").getBoundingClientRect().width)}px`);
+fitCredit(); document.fonts.ready.then(fitCredit); addEventListener("resize", fitCredit);
 function showLoadError(why) {
   const el = $("#loaderr");
   el.textContent = `Error: the scene could not load${why ? ` (${why})` : ""}. Check your connection and that WebGL2 is available, then reload the page.`;
