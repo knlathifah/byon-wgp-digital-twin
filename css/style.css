@@ -699,9 +699,10 @@ h3 { font-size: 30px; line-height: 1.05; }
   :root { --nav-w: 172px; }
   .mapnav { position: fixed; z-index: 4; top: calc(var(--top-h) + 16px); left: calc(var(--irail-w) + 16px); display: flex; align-items: center; gap: 6px; }
   .mapnav .esri-widget--button { width: 32px; height: 32px; }
-  .timebar { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 6px; height: 32px; padding: 0 6px 0 10px; left: calc(var(--irail-w) + 16px + var(--nav-w) + 8px); width: auto; max-width: calc(100vw - var(--irail-w) - var(--nav-w) - var(--dock-used) - 300px); }
+  .timebar { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; height: auto; min-height: 32px; padding: 4px 6px 4px 10px; left: calc(var(--irail-w) + 16px + var(--nav-w) + 8px); width: max-content; max-width: calc(100vw - var(--irail-w) - var(--nav-w) - var(--dock-used) - 56px); }
+  .timebar > * { flex: none; }
   .timebar .timebar__label { font-size: 12px; }
-  .timebar input[type="range"] { flex: 0 1 120px; min-width: 60px; min-height: 24px; }
+  .timebar input[type="range"] { flex: 1 1 120px; min-width: 80px; max-width: 160px; min-height: 24px; }
   .timebar .chip { min-height: 24px; padding: 0 8px; font-size: 12px; }
   .timebar select { min-height: 24px; font-size: 12px; padding: 0 6px; }
   .viewbar { bottom: 24px; }
