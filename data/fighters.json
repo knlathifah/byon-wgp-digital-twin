@@ -1,525 +1,612 @@
 {
- "meta": {
-  "updated": "2026-12-11",
-  "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Facts per fighter are limited to what the media reported; full records are omitted where no verifiable source exists. Fighters are shown as pixel-art avatars generated from the look fields (skin, hair, beard); they are illustrations, not likenesses."
- },
- "countries": {
-  "INA": {
-   "name": "Indonesia",
-   "colors": [
-    "#ce1126",
-    "#ffffff"
-   ]
+  "meta": {
+    "updated": "2026-12-12",
+    "note": "The 16 contenders and the bracket were announced at Press Conference 1 (7 Nov 2026) with a live draw. Kickstriking records and most signature moves come from the in-game roster of BYON Fighter (https://byoncombatgames.web.id/fighters/), an unofficial fan game; BYON does not publish fighter records. Iman Rakib's 1-0-0 record was supplied by the site owner. Rémi Parra and Sajad Sattari are wild cards with no BYON bouts; their signature moves are based on reported K-1 and Rajadamnern results. Fighters are shown as pixel-art avatars generated from the look fields (skin, hair, beard); they are illustrations, not likenesses."
   },
-  "MAS": {
-   "name": "Malaysia",
-   "colors": [
-    "#010066",
-    "#cc0001",
-    "#ffcc00"
-   ]
-  },
-  "FRA": {
-   "name": "France",
-   "colors": [
-    "#002395",
-    "#ffffff",
-    "#ed2939"
-   ]
-  },
-  "IRL": {
-   "name": "Ireland",
-   "colors": [
-    "#169b62",
-    "#ffffff",
-    "#ff883e"
-   ]
-  },
-  "TUR": {
-   "name": "Türkiye",
-   "colors": [
-    "#e30a17",
-    "#ffffff"
-   ]
-  },
-  "IRI": {
-   "name": "Iran",
-   "colors": [
-    "#239f40",
-    "#ffffff",
-    "#da0000"
-   ]
-  },
-  "AZE": {
-   "name": "Azerbaijan",
-   "colors": [
-    "#0092bc",
-    "#e4002b",
-    "#00af66"
-   ]
-  }
- },
- "divisions": [
-  {
-   "id": "61",
-   "name": "Lightweight 61 kg",
-   "short": "61 kg",
-   "quarterfinals": [
-    {
-     "id": "61-QF1",
-     "side": "A",
-     "red": "putra-abdullah",
-     "blue": "nelson-julianto"
+  "countries": {
+    "INA": {
+      "name": "Indonesia",
+      "colors": [
+        "#ce1126",
+        "#ffffff"
+      ]
     },
-    {
-     "id": "61-QF2",
-     "side": "A",
-     "red": "umar-al-matin",
-     "blue": "kkcal"
+    "MAS": {
+      "name": "Malaysia",
+      "colors": [
+        "#010066",
+        "#cc0001",
+        "#ffcc00"
+      ]
     },
-    {
-     "id": "61-QF3",
-     "side": "B",
-     "red": "remi-parra",
-     "blue": "aaron-clarke"
+    "FRA": {
+      "name": "France",
+      "colors": [
+        "#002395",
+        "#ffffff",
+        "#ed2939"
+      ]
     },
-    {
-     "id": "61-QF4",
-     "side": "B",
-     "red": "meven-jourdain",
-     "blue": "omer-cavgin"
+    "IRL": {
+      "name": "Ireland",
+      "colors": [
+        "#169b62",
+        "#ffffff",
+        "#ff883e"
+      ]
+    },
+    "TUR": {
+      "name": "Türkiye",
+      "colors": [
+        "#e30a17",
+        "#ffffff"
+      ]
+    },
+    "IRI": {
+      "name": "Iran",
+      "colors": [
+        "#239f40",
+        "#ffffff",
+        "#da0000"
+      ]
+    },
+    "AZE": {
+      "name": "Azerbaijan",
+      "colors": [
+        "#0092bc",
+        "#e4002b",
+        "#00af66"
+      ]
     }
-   ]
   },
-  {
-   "id": "67",
-   "name": "Welterweight 67 kg",
-   "short": "67 kg",
-   "quarterfinals": [
+  "divisions": [
     {
-     "id": "67-QF1",
-     "side": "A",
-     "red": "ammarul-shafiq",
-     "blue": "iman-rakib"
+      "id": "61",
+      "name": "Lightweight 61 kg",
+      "short": "61 kg",
+      "quarterfinals": [
+        {
+          "id": "61-QF1",
+          "side": "A",
+          "red": "putra-abdullah",
+          "blue": "nelson-julianto"
+        },
+        {
+          "id": "61-QF2",
+          "side": "A",
+          "red": "umar-al-matin",
+          "blue": "kkcal"
+        },
+        {
+          "id": "61-QF3",
+          "side": "B",
+          "red": "remi-parra",
+          "blue": "aaron-clarke"
+        },
+        {
+          "id": "61-QF4",
+          "side": "B",
+          "red": "meven-jourdain",
+          "blue": "omer-cavgin"
+        }
+      ]
     },
     {
-     "id": "67-QF2",
-     "side": "A",
-     "red": "aditya-armadani",
-     "blue": "haris-sofyan"
-    },
-    {
-     "id": "67-QF3",
-     "side": "B",
-     "red": "sajad-sattari",
-     "blue": "bashir-mazreavi"
-    },
-    {
-     "id": "67-QF4",
-     "side": "B",
-     "red": "amin-guliyev",
-     "blue": "yusuf-polat"
+      "id": "67",
+      "name": "Welterweight 67 kg",
+      "short": "67 kg",
+      "quarterfinals": [
+        {
+          "id": "67-QF1",
+          "side": "A",
+          "red": "ammarul-shafiq",
+          "blue": "iman-rakib"
+        },
+        {
+          "id": "67-QF2",
+          "side": "A",
+          "red": "aditya-armadani",
+          "blue": "haris-sofyan"
+        },
+        {
+          "id": "67-QF3",
+          "side": "B",
+          "red": "sajad-sattari",
+          "blue": "bashir-mazreavi"
+        },
+        {
+          "id": "67-QF4",
+          "side": "B",
+          "red": "amin-guliyev",
+          "blue": "yusuf-polat"
+        }
+      ]
     }
-   ]
-  }
- ],
- "fighters": [
-  {
-   "id": "putra-abdullah",
-   "name": "Putra Abdullah",
-   "nickname": "The Prince",
-   "country": "MAS",
-   "division": "61",
-   "tag": "BYON Kickstriking Asia Champion",
-   "facts": [
-    "Holds the BYON Kickstriking Asia 61 kg belt.",
-    "First fighter to book a Grand Prix spot, beating Ronal Siahaan at BYON Combat Showbiz 7 in Kuala Lumpur (April 2026).",
-    "IFMA Youth World Champion, billed as the youngest main-eventer in BYON history.",
-    "Unbeaten in BYON."
-   ],
-   "style": {
-    "aggression": 0.72,
-    "kicks": 0.55,
-    "pace": 0.75
-   },
-   "look": {
-    "skin": "#dba987",
-    "hair": "#15110f",
-    "hairStyle": "curly"
-   },
-   "fighterWall": 7
-  },
-  {
-   "id": "nelson-julianto",
-   "name": "Nelson Julianto",
-   "nickname": "Nyong Nelson",
-   "country": "INA",
-   "division": "61",
-   "tag": "Unbeaten in BYON",
-   "facts": [
-    "Qualified with a win at BYON Combat Showbiz 8 (29 August 2026).",
-    "Unbeaten in BYON; local media called his quarter-final with Putra Abdullah an \"early final\"."
-   ],
-   "style": {
-    "aggression": 0.7,
-    "kicks": 0.45,
-    "pace": 0.72
-   },
-   "look": {
-    "skin": "#7a4b32",
-    "hair": "#0f0d0c",
-    "hairStyle": "short"
-   },
-   "fighterWall": 5
-  },
-  {
-   "id": "umar-al-matin",
-   "name": "Umar Al-Matin",
-   "nickname": null,
-   "country": "MAS",
-   "division": "61",
-   "tag": "Golden ticket via BYON Madness 5",
-   "facts": [
-    "Also listed in BYON as Umarusman.",
-    "Lost to Aaron Clarke at Showbiz 8, then earned his Grand Prix ticket at BYON Madness 5 (October 2026), so a rematch with Clarke is possible."
-   ],
-   "style": {
-    "aggression": 0.66,
-    "kicks": 0.5,
-    "pace": 0.68
-   },
-   "look": {
-    "skin": "#b47a52",
-    "hair": "#d9c48f",
-    "hairStyle": "curly"
-   },
-   "fighterWall": 3
-  },
-  {
-   "id": "kkcal",
-   "name": "Rachmat Rizal Gozali",
-   "nickname": "Kkcal",
-   "country": "INA",
-   "division": "61",
-   "tag": "Golden ticket via BYON Madness 5",
-   "facts": [
-    "Indonesia's other 61 kg entrant alongside Nelson Julianto.",
-    "Secured his Grand Prix place at BYON Madness 5 (October 2026)."
-   ],
-   "style": {
-    "aggression": 0.62,
-    "kicks": 0.5,
-    "pace": 0.66
-   },
-   "look": {
-    "skin": "#b47c58",
-    "hair": "#141210",
-    "hairStyle": "swept"
-   },
-   "fighterWall": 0
-  },
-  {
-   "id": "remi-parra",
-   "name": "Rémi Parra",
-   "nickname": null,
-   "country": "FRA",
-   "division": "61",
-   "tag": "Wild card · 2025 K-1 World Grand Prix champion",
-   "facts": [
-    "Enters as a wild card; won the 2025 K-1 World Grand Prix with three knockouts in one night.",
-    "Ranked No. 1 in the world at 61 kg by Beyond Kickboxing.",
-    "Record of 30-3 with 17 KOs and five world titles (Beyond Kickboxing)."
-   ],
-   "style": {
-    "aggression": 0.8,
-    "kicks": 0.6,
-    "pace": 0.82
-   },
-   "look": {
-    "skin": "#e3b597",
-    "hair": "#141110",
-    "hairStyle": "short",
-    "beard": true,
-    "beardColor": "#121010"
-   },
-   "fighterWall": 6
-  },
-  {
-   "id": "aaron-clarke",
-   "name": "Aaron Clarke",
-   "nickname": null,
-   "country": "IRL",
-   "division": "61",
-   "tag": "Golden ticket via Showbiz 8",
-   "facts": [
-    "Qualified with a third-round TKO of Umar Al-Matin (Umarusman) at BYON Combat Showbiz 8.",
-    "Meets wild card Rémi Parra in the quarter-final."
-   ],
-   "style": {
-    "aggression": 0.7,
-    "kicks": 0.5,
-    "pace": 0.74
-   },
-   "look": {
-    "skin": "#efc4a8",
-    "hair": "#a8461f",
-    "hairStyle": "curly",
-    "beard": true,
-    "beardColor": "#a4441f"
-   },
-   "fighterWall": 4
-  },
-  {
-   "id": "meven-jourdain",
-   "name": "Meven Jourdain",
-   "nickname": null,
-   "country": "FRA",
-   "division": "61",
-   "tag": "Unbeaten record",
-   "facts": [
-    "Officially announced by BYON for the Grand Prix with an unbeaten record.",
-    "Faces Omer Cavgin in the quarter-final."
-   ],
-   "style": {
-    "aggression": 0.6,
-    "kicks": 0.62,
-    "pace": 0.7
-   },
-   "look": {
-    "skin": "#e2b49a",
-    "hair": "#2a1d16",
-    "hairStyle": "swept",
-    "beard": true,
-    "beardColor": "#3a2a20"
-   },
-   "fighterWall": 1
-  },
-  {
-   "id": "omer-cavgin",
-   "name": "Omer Cavgin",
-   "nickname": null,
-   "country": "TUR",
-   "division": "61",
-   "tag": "Golden ticket via Showbiz 8",
-   "facts": [
-    "One of four fighters to win a golden ticket at BYON Combat Showbiz 8 (29 August 2026)."
-   ],
-   "style": {
-    "aggression": 0.68,
-    "kicks": 0.52,
-    "pace": 0.7
-   },
-   "look": {
-    "skin": "#d2a07e",
-    "hair": "#2b1c14",
-    "hairStyle": "curly",
-    "beard": true,
-    "beardColor": "#24170f"
-   },
-   "fighterWall": 2
-  },
-  {
-   "id": "ammarul-shafiq",
-   "name": "Ammarul Shafiq",
-   "nickname": null,
-   "country": "MAS",
-   "division": "67",
-   "tag": "BYON Kickstriking Asia Champion 67 kg",
-   "facts": [
-    "Won the BYON Kickstriking Asia 67 kg belt with a first-round knee-to-the-body TKO of Jeka Saragih in under a minute (Showbiz 8).",
-    "Has also beaten Haris Sofyan, who is in the same 67 kg bracket."
-   ],
-   "style": {
-    "aggression": 0.78,
-    "kicks": 0.58,
-    "pace": 0.76
-   },
-   "look": {
-    "skin": "#c48e66",
-    "hair": "#141110",
-    "hairStyle": "short"
-   },
-   "fighterWall": 8
-  },
-  {
-   "id": "iman-rakib",
-   "name": "Iman Rakib",
-   "nickname": null,
-   "country": "MAS",
-   "division": "67",
-   "tag": "SEA Games medallist",
-   "facts": [
-    "SEA Games medallist in taekwondo and kickboxing.",
-    "All-Malaysian quarter-final against Ammarul Shafiq."
-   ],
-   "style": {
-    "aggression": 0.6,
-    "kicks": 0.72,
-    "pace": 0.72
-   },
-   "look": {
-    "skin": "#bf8b63",
-    "hair": "#141110",
-    "hairStyle": "swept"
-   },
-   "fighterWall": 15
-  },
-  {
-   "id": "aditya-armadani",
-   "name": "Aditya Armadani",
-   "nickname": null,
-   "country": "INA",
-   "division": "67",
-   "tag": "Indonesia's 67 kg entrant",
-   "facts": [
-    "Came back from a second-round knockdown against Ardiansyah at BYON Madness 5 and won after an extra round."
-   ],
-   "style": {
-    "aggression": 0.66,
-    "kicks": 0.5,
-    "pace": 0.66
-   },
-   "look": {
-    "skin": "#9c6646",
-    "hair": "#141110",
-    "hairStyle": "buzz"
-   },
-   "fighterWall": 13
-  },
-  {
-   "id": "haris-sofyan",
-   "name": "Haris Sofyan",
-   "nickname": null,
-   "country": "INA",
-   "division": "67",
-   "tag": "Indonesia's 67 kg entrant",
-   "facts": [
-    "Indonesia's 67 kg entrant alongside Aditya Armadani.",
-    "Lost to Ammarul Shafiq, then fought Bashir Mazreavi at BYON Madness 4 (June 2026) for a shot at a Grand Prix ticket."
-   ],
-   "style": {
-    "aggression": 0.64,
-    "kicks": 0.5,
-    "pace": 0.68
-   },
-   "look": {
-    "skin": "#b07a54",
-    "hair": "#141110",
-    "hairStyle": "short"
-   },
-   "fighterWall": 10
-  },
-  {
-   "id": "sajad-sattari",
-   "name": "Sajad Sattari",
-   "nickname": null,
-   "country": "IRI",
-   "division": "67",
-   "tag": "Wild card · WBC Muay Thai Diamond",
-   "facts": [
-    "Enters as the 67 kg wild card.",
-    "First Iranian to win a title at Rajadamnern Stadium, Bangkok.",
-    "Won the WBC Muay Thai Diamond welterweight belt in January 2026."
-   ],
-   "style": {
-    "aggression": 0.74,
-    "kicks": 0.7,
-    "pace": 0.74
-   },
-   "look": {
-    "skin": "#d5a17e",
-    "hair": "#141110",
-    "hairStyle": "short",
-    "beard": true,
-    "beardColor": "#1b1410"
-   },
-   "fighterWall": 9
-  },
-  {
-   "id": "bashir-mazreavi",
-   "name": "Bashir Mazreavi",
-   "nickname": null,
-   "country": "IRI",
-   "division": "67",
-   "tag": "67 kg contender",
-   "facts": [
-    "Fought Haris Sofyan at BYON Madness 4 (June 2026) for a shot at a Grand Prix ticket.",
-    "All-Iranian quarter-final against Sajad Sattari."
-   ],
-   "style": {
-    "aggression": 0.66,
-    "kicks": 0.55,
-    "pace": 0.68
-   },
-   "look": {
-    "skin": "#cf9f7c",
-    "hair": "#141110",
-    "hairStyle": "curly"
-   },
-   "fighterWall": 12
-  },
-  {
-   "id": "amin-guliyev",
-   "name": "Amin Guliyev",
-   "nickname": null,
-   "country": "AZE",
-   "division": "67",
-   "tag": "5x WAKO world champion",
-   "facts": [
-    "Five-time WAKO world champion.",
-    "Has beaten Yusuf Polat before; this quarter-final is a rematch."
-   ],
-   "style": {
-    "aggression": 0.64,
-    "kicks": 0.74,
-    "pace": 0.7
-   },
-   "look": {
-    "skin": "#d6a888",
-    "hair": "#1d1612",
-    "hairStyle": "swept"
-   },
-   "fighterWall": 14
-  },
-  {
-   "id": "yusuf-polat",
-   "name": "Yusuf Polat",
-   "nickname": null,
-   "country": "TUR",
-   "division": "67",
-   "tag": "Rematch vs Guliyev",
-   "facts": [
-    "Meets Amin Guliyev in a quarter-final rematch."
-   ],
-   "style": {
-    "aggression": 0.68,
-    "kicks": 0.58,
-    "pace": 0.7
-   },
-   "look": {
-    "skin": "#d0a07e",
-    "hair": "#1a1411",
-    "hairStyle": "short"
-   },
-   "fighterWall": 11
-  }
- ],
- "fighterWallOrder": [
-  "kkcal",
-  "meven-jourdain",
-  "omer-cavgin",
-  "umar-al-matin",
-  "aaron-clarke",
-  "nelson-julianto",
-  "remi-parra",
-  "putra-abdullah",
-  "ammarul-shafiq",
-  "sajad-sattari",
-  "haris-sofyan",
-  "yusuf-polat",
-  "bashir-mazreavi",
-  "aditya-armadani",
-  "amin-guliyev",
-  "iman-rakib"
- ]
+  ],
+  "fighters": [
+    {
+      "id": "putra-abdullah",
+      "name": "Putra Abdullah",
+      "nickname": "The Prince",
+      "country": "MAS",
+      "division": "61",
+      "tag": "BYON Kickstriking Asia Champion",
+      "style": {
+        "aggression": 0.72,
+        "kicks": 0.55,
+        "pace": 0.75
+      },
+      "look": {
+        "skin": "#dba987",
+        "hair": "#15110f",
+        "hairStyle": "curly"
+      },
+      "fighterWall": 7,
+      "record": {
+        "wins": 2,
+        "losses": 0,
+        "draws": 1
+      },
+      "signatureMove": {
+        "name": "Prince Combo",
+        "description": "A fast three-strike flurry."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "nelson-julianto",
+      "name": "Nelson Julianto",
+      "nickname": "Nyong Nelson",
+      "country": "INA",
+      "division": "61",
+      "tag": "Unbeaten in BYON",
+      "style": {
+        "aggression": 0.7,
+        "kicks": 0.45,
+        "pace": 0.72
+      },
+      "look": {
+        "skin": "#7a4b32",
+        "hair": "#0f0d0c",
+        "hairStyle": "short"
+      },
+      "fighterWall": 5,
+      "record": {
+        "wins": 5,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Unbeaten Rush",
+        "description": "A lunging rush that closes the distance in a flash."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "umar-al-matin",
+      "name": "Umar Al-Matin",
+      "nickname": null,
+      "country": "MAS",
+      "division": "61",
+      "tag": "Golden ticket via BYON Madness 5",
+      "style": {
+        "aggression": 0.66,
+        "kicks": 0.5,
+        "pace": 0.68
+      },
+      "look": {
+        "skin": "#b47a52",
+        "hair": "#d9c48f",
+        "hairStyle": "curly"
+      },
+      "fighterWall": 3,
+      "record": {
+        "wins": 3,
+        "losses": 1,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Matin Flying Knee",
+        "description": "An explosive flying knee."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "kkcal",
+      "name": "Rachmat Rizal Gozali",
+      "nickname": "Kkcal",
+      "country": "INA",
+      "division": "61",
+      "tag": "Golden ticket via BYON Madness 5",
+      "style": {
+        "aggression": 0.62,
+        "kicks": 0.5,
+        "pace": 0.66
+      },
+      "look": {
+        "skin": "#b47c58",
+        "hair": "#141210",
+        "hairStyle": "swept"
+      },
+      "fighterWall": 0,
+      "record": {
+        "wins": 1,
+        "losses": 1,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Rizal Body Rip",
+        "description": "A powerful, well-placed body shot."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "remi-parra",
+      "name": "Rémi Parra",
+      "nickname": null,
+      "country": "FRA",
+      "division": "61",
+      "tag": "Wild card · 2025 K-1 World Grand Prix champion",
+      "style": {
+        "aggression": 0.8,
+        "kicks": 0.6,
+        "pace": 0.82
+      },
+      "look": {
+        "skin": "#e3b597",
+        "hair": "#141110",
+        "hairStyle": "short",
+        "beard": true,
+        "beardColor": "#121010"
+      },
+      "fighterWall": 6,
+      "record": "wildcard",
+      "signatureMove": {
+        "name": "Southpaw Left Hook",
+        "description": "The left hand that carried him to the 2025 K-1 Grand Prix title."
+      },
+      "source": "Move based on reported K-1 results."
+    },
+    {
+      "id": "aaron-clarke",
+      "name": "Aaron Clarke",
+      "nickname": null,
+      "country": "IRL",
+      "division": "61",
+      "tag": "Golden ticket via Showbiz 8",
+      "style": {
+        "aggression": 0.7,
+        "kicks": 0.5,
+        "pace": 0.74
+      },
+      "look": {
+        "skin": "#efc4a8",
+        "hair": "#a8461f",
+        "hairStyle": "curly",
+        "beard": true,
+        "beardColor": "#a4441f"
+      },
+      "fighterWall": 4,
+      "record": {
+        "wins": 2,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Celtic Spin Kick",
+        "description": "A sharp spinning kick."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "meven-jourdain",
+      "name": "Meven Jourdain",
+      "nickname": null,
+      "country": "FRA",
+      "division": "61",
+      "tag": "Unbeaten record",
+      "style": {
+        "aggression": 0.6,
+        "kicks": 0.62,
+        "pace": 0.7
+      },
+      "look": {
+        "skin": "#e2b49a",
+        "hair": "#2a1d16",
+        "hairStyle": "swept",
+        "beard": true,
+        "beardColor": "#3a2a20"
+      },
+      "fighterWall": 1,
+      "record": {
+        "wins": 1,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "French Counter",
+        "description": "A patient, well-timed counter."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "omer-cavgin",
+      "name": "Omer Cavgin",
+      "nickname": null,
+      "country": "TUR",
+      "division": "61",
+      "tag": "Golden ticket via Showbiz 8",
+      "style": {
+        "aggression": 0.68,
+        "kicks": 0.52,
+        "pace": 0.7
+      },
+      "look": {
+        "skin": "#d2a07e",
+        "hair": "#2b1c14",
+        "hairStyle": "curly",
+        "beard": true,
+        "beardColor": "#24170f"
+      },
+      "fighterWall": 2,
+      "record": {
+        "wins": 1,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Anatolian Sweep",
+        "description": "A quick, well-timed low sweep."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "ammarul-shafiq",
+      "name": "Ammarul Shafiq",
+      "nickname": null,
+      "country": "MAS",
+      "division": "67",
+      "tag": "BYON Kickstriking Asia Champion 67 kg",
+      "style": {
+        "aggression": 0.78,
+        "kicks": 0.58,
+        "pace": 0.76
+      },
+      "look": {
+        "skin": "#c48e66",
+        "hair": "#141110",
+        "hairStyle": "short"
+      },
+      "fighterWall": 8,
+      "record": {
+        "wins": 4,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Shafiq Barrage",
+        "description": "A relentless three-knee barrage."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "iman-rakib",
+      "name": "Iman Rakib",
+      "nickname": null,
+      "country": "MAS",
+      "division": "67",
+      "tag": "SEA Games medallist",
+      "style": {
+        "aggression": 0.6,
+        "kicks": 0.72,
+        "pace": 0.72
+      },
+      "look": {
+        "skin": "#bf8b63",
+        "hair": "#141110",
+        "hairStyle": "swept"
+      },
+      "fighterWall": 15,
+      "record": {
+        "wins": 1,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Rakib Rush",
+        "description": "A fast, driving knee."
+      },
+      "source": "Move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "aditya-armadani",
+      "name": "Aditya Armadani",
+      "nickname": null,
+      "country": "INA",
+      "division": "67",
+      "tag": "Indonesia's 67 kg entrant",
+      "style": {
+        "aggression": 0.66,
+        "kicks": 0.5,
+        "pace": 0.66
+      },
+      "look": {
+        "skin": "#9c6646",
+        "hair": "#141110",
+        "hairStyle": "buzz"
+      },
+      "fighterWall": 13,
+      "record": {
+        "wins": 3,
+        "losses": 1,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Armadani Switch Kick",
+        "description": "A slick switch-kick combination."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "haris-sofyan",
+      "name": "Haris Sofyan",
+      "nickname": null,
+      "country": "INA",
+      "division": "67",
+      "tag": "Indonesia's 67 kg entrant",
+      "style": {
+        "aggression": 0.64,
+        "kicks": 0.5,
+        "pace": 0.68
+      },
+      "look": {
+        "skin": "#b07a54",
+        "hair": "#141110",
+        "hairStyle": "short"
+      },
+      "fighterWall": 10,
+      "record": {
+        "wins": 3,
+        "losses": 1,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Haris Hammer",
+        "description": "A heavy, powerful strike."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "sajad-sattari",
+      "name": "Sajad Sattari",
+      "nickname": null,
+      "country": "IRI",
+      "division": "67",
+      "tag": "Wild card · WBC Muay Thai Diamond",
+      "style": {
+        "aggression": 0.74,
+        "kicks": 0.7,
+        "pace": 0.74
+      },
+      "look": {
+        "skin": "#d5a17e",
+        "hair": "#141110",
+        "hairStyle": "short",
+        "beard": true,
+        "beardColor": "#1b1410"
+      },
+      "fighterWall": 9,
+      "record": "wildcard",
+      "signatureMove": {
+        "name": "Muay Thai Elbow",
+        "description": "The elbow behind his 2023 knockout win at Rajadamnern."
+      },
+      "source": "Move based on reported Rajadamnern results."
+    },
+    {
+      "id": "bashir-mazreavi",
+      "name": "Bashir Mazreavi",
+      "nickname": null,
+      "country": "IRI",
+      "division": "67",
+      "tag": "67 kg contender",
+      "style": {
+        "aggression": 0.66,
+        "kicks": 0.55,
+        "pace": 0.68
+      },
+      "look": {
+        "skin": "#cf9f7c",
+        "hair": "#141110",
+        "hairStyle": "curly"
+      },
+      "fighterWall": 12,
+      "record": {
+        "wins": 2,
+        "losses": 1,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Mazreavi Hook",
+        "description": "A heavy hook thrown with full commitment."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "amin-guliyev",
+      "name": "Amin Guliyev",
+      "nickname": null,
+      "country": "AZE",
+      "division": "67",
+      "tag": "5x WAKO world champion",
+      "style": {
+        "aggression": 0.64,
+        "kicks": 0.74,
+        "pace": 0.7
+      },
+      "look": {
+        "skin": "#d6a888",
+        "hair": "#1d1612",
+        "hairStyle": "swept"
+      },
+      "fighterWall": 14,
+      "record": {
+        "wins": 1,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Guliyev Sniper",
+        "description": "A precise long-range kick."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    },
+    {
+      "id": "yusuf-polat",
+      "name": "Yusuf Polat",
+      "nickname": null,
+      "country": "TUR",
+      "division": "67",
+      "tag": "Rematch vs Guliyev",
+      "style": {
+        "aggression": 0.68,
+        "kicks": 0.58,
+        "pace": 0.7
+      },
+      "look": {
+        "skin": "#d0a07e",
+        "hair": "#1a1411",
+        "hairStyle": "short"
+      },
+      "fighterWall": 11,
+      "record": {
+        "wins": 2,
+        "losses": 0,
+        "draws": 0
+      },
+      "signatureMove": {
+        "name": "Polat Blitz",
+        "description": "A fast two-strike blitz."
+      },
+      "source": "Record and move from BYON Fighter, an unofficial fan game."
+    }
+  ],
+  "fighterWallOrder": [
+    "kkcal",
+    "meven-jourdain",
+    "omer-cavgin",
+    "umar-al-matin",
+    "aaron-clarke",
+    "nelson-julianto",
+    "remi-parra",
+    "putra-abdullah",
+    "ammarul-shafiq",
+    "sajad-sattari",
+    "haris-sofyan",
+    "yusuf-polat",
+    "bashir-mazreavi",
+    "aditya-armadani",
+    "amin-guliyev",
+    "iman-rakib"
+  ]
 }
