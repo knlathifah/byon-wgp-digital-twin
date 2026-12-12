@@ -473,7 +473,6 @@ function showFighter(id) {
     ${f.record === "wildcard" ? `<p class="fd-wildcard">Wildcard</p>` : `<dl class="fd-record"><div><dt>Wins</dt><dd>${f.record.wins}</dd></div><div><dt>Losses</dt><dd>${f.record.losses}</dd></div><div><dt>Draws</dt><dd>${f.record.draws}</dd></div></dl>`}
     <p class="fd-label">Signature move</p>
     <div class="fd-move"><b>${esc(f.signatureMove.name)}</b><span>${esc(f.signatureMove.description)}</span></div>
-    <p class="fd-source">${esc(f.source)}</p>
     <div class="vs"><span>Quarter-final</span><b>${esc(f.name)}</b> <i>vs</i> <b>${esc(opp.name)}</b> ${countryChip(opp.country)}</div>
     <div class="row">
       <button type="button" class="btn primary" id="fdPlay">Fight as ${esc(shortName(f))}</button>

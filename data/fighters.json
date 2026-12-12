@@ -150,8 +150,7 @@
       "signatureMove": {
         "name": "Prince Combo",
         "description": "A fast three-strike flurry."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "nelson-julianto",
@@ -179,8 +178,7 @@
       "signatureMove": {
         "name": "Unbeaten Rush",
         "description": "A lunging rush that closes the distance in a flash."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "umar-al-matin",
@@ -208,8 +206,7 @@
       "signatureMove": {
         "name": "Matin Flying Knee",
         "description": "An explosive flying knee."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "kkcal",
@@ -237,8 +234,7 @@
       "signatureMove": {
         "name": "Rizal Body Rip",
         "description": "A powerful, well-placed body shot."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "remi-parra",
@@ -264,8 +260,7 @@
       "signatureMove": {
         "name": "Southpaw Left Hook",
         "description": "The left hand that carried him to the 2025 K-1 Grand Prix title."
-      },
-      "source": "Move based on reported K-1 results."
+      }
     },
     {
       "id": "aaron-clarke",
@@ -295,8 +290,7 @@
       "signatureMove": {
         "name": "Celtic Spin Kick",
         "description": "A sharp spinning kick."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "meven-jourdain",
@@ -326,8 +320,7 @@
       "signatureMove": {
         "name": "French Counter",
         "description": "A patient, well-timed counter."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "omer-cavgin",
@@ -357,8 +350,7 @@
       "signatureMove": {
         "name": "Anatolian Sweep",
         "description": "A quick, well-timed low sweep."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "ammarul-shafiq",
@@ -386,8 +378,7 @@
       "signatureMove": {
         "name": "Shafiq Barrage",
         "description": "A relentless three-knee barrage."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "iman-rakib",
@@ -415,8 +406,7 @@
       "signatureMove": {
         "name": "Rakib Rush",
         "description": "A fast, driving knee."
-      },
-      "source": "Move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "aditya-armadani",
@@ -444,8 +434,7 @@
       "signatureMove": {
         "name": "Armadani Switch Kick",
         "description": "A slick switch-kick combination."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "haris-sofyan",
@@ -473,8 +462,7 @@
       "signatureMove": {
         "name": "Haris Hammer",
         "description": "A heavy, powerful strike."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "sajad-sattari",
@@ -500,8 +488,7 @@
       "signatureMove": {
         "name": "Muay Thai Elbow",
         "description": "The elbow behind his 2023 knockout win at Rajadamnern."
-      },
-      "source": "Move based on reported Rajadamnern results."
+      }
     },
     {
       "id": "bashir-mazreavi",
@@ -529,8 +516,7 @@
       "signatureMove": {
         "name": "Mazreavi Hook",
         "description": "A heavy hook thrown with full commitment."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "amin-guliyev",
@@ -558,8 +544,7 @@
       "signatureMove": {
         "name": "Guliyev Sniper",
         "description": "A precise long-range kick."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     },
     {
       "id": "yusuf-polat",
@@ -587,8 +572,7 @@
       "signatureMove": {
         "name": "Polat Blitz",
         "description": "A fast two-strike blitz."
-      },
-      "source": "Record and move from BYON Fighter, an unofficial fan game."
+      }
     }
   ],
   "fighterWallOrder": [
