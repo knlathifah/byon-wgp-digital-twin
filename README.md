@@ -40,6 +40,8 @@ python3 -m http.server 8000
 
 Settings → Pages → Build and deployment → Source: **Deploy from a branch** → `main` / `(root)`.
 
+Browsers keep old copies of `css/style.css` and `js/main.js`. After changing either file, raise the `?v=` number on both links at the bottom and top of `index.html` (for example `20261212-1` to `20261212-2`) so visitors get the new files. The JSON in `data/` follows the same number.
+
 ## Structure
 
 ```
