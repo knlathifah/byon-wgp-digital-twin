@@ -95,7 +95,7 @@ try {
   new NavigationToggle({ view, layout: "horizontal", container: $("#navTog") });
   new Compass({ view, container: $("#navCompass") });
   view.ui.components = [];
-} catch (e) { console.warn("Navigation widgets not moved:", e); $(".tb-nav").hidden = true; }
+} catch (e) { console.warn("Navigation widgets not moved:", e); $(".mapnav").hidden = true; }
 progress(48, "Measuring the arena floor elevation…");
 
 // The floor sits on the highest terrain sample inside the footprint, so the
@@ -207,8 +207,7 @@ function applyTime() {
   const night = timeState.minutes < 6 * 60 || timeState.minutes >= 18 * 60;
   if (night !== arena.state.night) arena.set({ night });
   const d = new Date(`${timeState.date}T12:00:00+07:00`);
-  const h12 = ((Number(hh) + 11) % 12) + 1, ap = Number(hh) < 12 ? "AM" : "PM";
-  $("#timeLabel").textContent = `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })} · ${h12}:${mm} ${ap} WIB`;
+  $("#timeLabel").textContent = `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })} · ${hh}:${mm} WIB`;
   $("#timeSlider").value = timeState.minutes;
   $("#timeSlider").setAttribute("aria-valuetext", `${h12}:${mm} ${ap} WIB`);
 }
@@ -292,7 +291,6 @@ async function goView(id, animate = true) {
   $("#roofSel").value = v.roof;
   if (v.access) { accessLayer.visible = true; $("#lyrAccess").checked = true; }
   $$("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
-  $("#viewNote").textContent = v.note; $("#viewNote").hidden = !v.note;
   $("#viewCur").textContent = v.name; setViewMenu(false);
   try { await view.goTo(v.cam(), { animate, duration: animate ? 2200 : 0, easing: "in-out-cubic" }); } catch { /* interrupted */ }
 }
