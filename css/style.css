@@ -629,7 +629,6 @@ h3 { font-size: 30px; line-height: 1.05; }
 /* Layout 002: viewpoint dropdown, panel closed by default, two-row    */
 /* time bar that also holds the map navigation buttons.                */
 /* ================================================================== */
-.tb-nav[hidden] { display: none; }
 @media (min-width: 761px) {
   :root { --dock-used: 0px; }
   body.dock-open { --dock-used: calc(var(--dock-w) + 16px); }
@@ -645,24 +644,17 @@ h3 { font-size: 30px; line-height: 1.05; }
   .viewtoggle__v { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .viewtoggle__ico { flex: none; transition: transform 0.2s; }
   .viewbar.open .viewtoggle__ico { transform: rotate(180deg); }
-  .viewmenu { display: none; padding: 6px; border-bottom: 1px solid var(--line); max-height: calc(100vh - 260px); overflow-y: auto; }
+  .viewmenu { display: none; padding: 4px; border-bottom: 1px solid var(--line); max-height: calc(100vh - 260px); overflow-y: auto; }
   .viewbar.open .viewmenu { display: block; }
-  .viewbar .views { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
-  .viewbar .views button { width: 100%; justify-content: flex-start; text-align: left; min-height: 36px; }
-  .viewmenu .note { margin: 8px 6px 4px; }
+  .viewbar .views { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+  .viewbar .views button { width: 100%; justify-content: flex-start; text-align: left; min-height: 32px; padding: 0 8px; border-color: transparent; }
+  .viewbar .views button:hover { background: var(--glass-2); }
 
-  .timebar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; padding: 8px 10px; width: max-content; max-width: calc(100vw - var(--irail-w) - var(--dock-used) - 48px); }
-  .tb-row { display: flex; align-items: center; gap: 8px; }
-  .tb-row .timebar__label { font-size: 13px; }
-  .tb-row input[type="range"] { flex: none; width: 168px; min-height: 24px; }
   .timebar .chip { min-height: 28px; padding: 2px 10px; font-size: 12px; }
   .timebar select { min-height: 28px; font-size: 12px; padding: 0 8px; }
-  .tb-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-  .tb-nav .esri-widget--button { width: 30px; height: 30px; }
 }
 @media (max-width: 760px) {
-  .viewtoggle, .dock__close, .tb-nav { display: none; }
-  .tb-row { display: contents; }
+  .viewtoggle, .dock__close, .mapnav { display: none; }
 }
 
 .dock__head { display: flex; align-items: stretch; flex: none; border-bottom: 1px solid var(--line); }
@@ -689,3 +681,21 @@ h3 { font-size: 30px; line-height: 1.05; }
 .tabs-arrow:active svg { transform: scale(0.9); }
 @media (max-width: 760px) { .tabs-arrow { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .dock__head .tabs { scroll-behavior: auto; } }
+
+/* ================================================================== */
+/* Layout 003: map navigation alone in the top-left corner, one-row    */
+/* time bar beside it, viewpoint closer to the attribution strip.      */
+/* ================================================================== */
+.mapnav[hidden] { display: none; }
+@media (min-width: 761px) {
+  :root { --nav-w: 172px; }
+  .mapnav { position: fixed; z-index: 4; top: calc(var(--top-h) + 16px); left: calc(var(--irail-w) + 16px); display: flex; align-items: center; gap: 6px; }
+  .mapnav .esri-widget--button { width: 32px; height: 32px; }
+  .timebar { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 6px; height: 32px; padding: 0 6px 0 10px; left: calc(var(--irail-w) + 16px + var(--nav-w) + 8px); width: auto; max-width: calc(100vw - var(--irail-w) - var(--nav-w) - var(--dock-used) - 300px); }
+  .timebar .timebar__label { font-size: 12px; }
+  .timebar input[type="range"] { flex: 0 1 120px; min-width: 60px; min-height: 24px; }
+  .timebar .chip { min-height: 24px; padding: 0 8px; font-size: 12px; }
+  .timebar select { min-height: 24px; font-size: 12px; padding: 0 6px; }
+  .viewbar { bottom: 24px; }
+  body.gaming .mapnav { display: none; }
+}
