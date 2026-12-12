@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://js.arcgis.com/5.2/@arcgis/core/assets/esri/themes/dark/main.css" />
-<link rel="stylesheet" href="./css/style.css?v=20261212-1" />
+<link rel="stylesheet" href="./css/style.css?v=20261212-2" />
 </head>
 <body>
 <div id="viewDiv" aria-label="3D scene of Indonesia Arena"></div>
@@ -106,6 +106,8 @@
 <aside class="dock" aria-label="Event information">
   <button id="dockToggle" class="dock__toggle" type="button" aria-label="Open or close the panel">Panel</button>
   <div class="dock__head">
+  <div class="tabs-vp">
+  <button type="button" class="tabs-arrow tabs-arrow--prev" aria-label="Show earlier tabs" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="event" aria-selected="true">Event</button>
     <button role="tab" data-tab="bracket" aria-selected="false" tabindex="-1">Bracket</button>
@@ -115,6 +117,8 @@
     <button role="tab" data-tab="analysis" aria-selected="false" tabindex="-1">3D tools</button>
     <button role="tab" data-tab="vision" aria-selected="false" tabindex="-1">Arena idea</button>
   </nav>
+  <button type="button" class="tabs-arrow tabs-arrow--next" aria-label="Show more tabs" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
   <button id="dockClose" class="dock__close" type="button" aria-label="Close the panel"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 
@@ -323,6 +327,6 @@
 <footer class="credit">Created by <b class="credit-name"></b><span class="credit__sep" aria-hidden="true">·</span>Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener" title="Live Jakarta weather and the fight-night forecast come from Open-Meteo, CC BY 4.0">Open-Meteo</a></footer>
 
 <noscript><p class="noscript">This digital twin needs JavaScript and WebGL2.</p></noscript>
-<script type="module" src="./js/main.js?v=20261212-1"></script>
+<script type="module" src="./js/main.js?v=20261212-2"></script>
 </body>
 </html>
