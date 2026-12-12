@@ -29,7 +29,8 @@ body { font: 14px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI",
 h1, h2, h3, h4, .display, .big, .masthead__title, .clock, .countdown b { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; letter-spacing: 0.01em; }
 a { color: var(--red-2); }
 button, select, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
+button, select, summary, label[for], .tog, [role="tab"], input[type="range"], input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 code { font-size: 0.92em; background: rgba(255,255,255,0.07); padding: 0 4px; border-radius: 4px; overflow-wrap: anywhere; }
 
@@ -72,10 +73,12 @@ code { font-size: 0.92em; background: rgba(255,255,255,0.07); padding: 0 4px; bo
 .rail, .dock, .timebar, .credit { opacity: 0; transition: opacity 0.6s ease 0.3s; }
 body.ready .rail, body.ready .dock, body.ready .timebar, body.ready .credit { opacity: 1; }
 .card, .masthead, .dock, .timebar, .hud, .credit {
-  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: var(--glass);
   border: 1px solid var(--line); border-radius: var(--radius);
 }
-h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px; font-weight: 500; }
+/* Blur is kept for one surface only, the dock, so the 3D scene stays readable behind the other panels. */
+.dock { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+h2 { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--muted); margin: 0 0 8px; font-weight: 500; }
 h3 { font-size: 25px; margin: 4px 0 10px; line-height: 1.15; }
 h4 { font-size: 15px; margin: 20px 0 8px; color: #fff; }
 .note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
@@ -84,6 +87,7 @@ h4 { font-size: 15px; margin: 20px 0 8px; color: #fff; }
 .kicker { color: var(--gold); font-size: 12px; font-weight: 600; margin: 0; }
 
 /* ---------- rail ---------- */
+.rail > * { flex: none; }
 .rail { position: fixed; top: 16px; left: 16px; width: var(--rail-w); max-height: calc(100vh - 110px); display: flex; flex-direction: column; gap: 10px; z-index: 5; overflow: auto; scrollbar-width: thin; }
 .masthead { padding: 12px 14px; display: grid; gap: 2px; border-left: 4px solid var(--red); }
 .masthead__eyebrow { font-size: 11px; color: var(--gold); font-weight: 600; }
@@ -113,7 +117,7 @@ select { background: var(--glass-2); border: 1px solid var(--line); border-radiu
 /* ---------- dock ---------- */
 .dock { position: fixed; top: 16px; right: 16px; bottom: 84px; width: var(--dock-w); display: flex; flex-direction: column; z-index: 6; }
 .dock__toggle { display: none; }
-.tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); padding: 0 22px 0 6px; flex: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 0 6px; flex: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs [role="tab"] {
   flex: none; background: none; border: 0; padding: 12px 8px 10px; min-height: 44px; color: var(--muted);
@@ -147,7 +151,7 @@ select { background: var(--glass-2); border: 1px solid var(--line); border-radiu
 
 /* bracket */
 .bracket { display: grid; gap: 14px; }
-.round h4 { margin: 4px 0 8px; font-size: 13px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+.round h4 { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }
 .bout { background: var(--glass-2); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
 .bout header { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 6px 10px 2px; }
 .bout .side { color: var(--gold); }
@@ -371,7 +375,7 @@ kbd { font: 600 11px "Plus Jakarta Sans", sans-serif; background: rgba(255,255,2
 .dpad [data-in="left"] { grid-column: 1; grid-row: 2; }
 .dpad [data-in="right"] { grid-column: 3; grid-row: 2; }
 .dpad [data-in="back"] { grid-column: 2; grid-row: 3; }
-.moves { display: grid; gap: 4px; width: 252px; padding: 6px; border-radius: 14px; background: rgba(10,10,14,0.55); backdrop-filter: blur(6px); }
+.moves { display: grid; gap: 4px; width: 252px; padding: 6px; border-radius: 14px; background: rgba(10,10,14,0.85); }
 .mtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 2px; }
 .mtabs button { border: 1px solid var(--line); background: rgba(14,14,19,0.82); border-radius: 8px; padding: 5px 2px; font: 600 11px/1.05 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
 .mtabs button[aria-selected="true"] { color: #fff; border-color: var(--gold); background: rgba(212,167,44,0.18); }
@@ -410,10 +414,10 @@ kbd { font: 600 11px "Plus Jakarta Sans", sans-serif; background: rgba(255,255,2
   .views { display: flex; }
   .views button { white-space: nowrap; }
   .layers { display: none; }
-  .dock { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58vh; border-radius: 14px 14px 0 0; transform: translateY(calc(100% - 92px)); transition: transform 0.3s ease, opacity 0.6s; }
+  .dock { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58vh; border-radius: 14px 14px 0 0; transform: translateY(calc(100% - 118px)); transition: transform 0.3s ease, opacity 0.6s; }
   body.dock-open .dock { transform: none; }
   .dock__toggle { display: block; margin: 6px auto 0; width: 64px; height: 18px; border: 0; border-radius: 9px; background: rgba(255,255,255,0.18); font-size: 0; flex: none; }
-  .timebar { left: 8px; right: 8px; bottom: calc(92px + 8px); padding: 6px 8px; }
+  .timebar { left: 8px; right: 8px; bottom: calc(118px + 8px); padding: 6px 8px; }
   body.dock-open .timebar { display: none; }
   .timebar__label { min-width: 0; font-size: 13px; }
   .credit { display: none; }
@@ -536,9 +540,11 @@ body.gaming .gbar { animation: drop 0.5s cubic-bezier(.2,.7,.2,1) both; }
 .moves button[data-in], .dpad button { transition: transform 0.08s ease, background 0.12s; }
 .moves button.on, .dpad button.on { transform: scale(0.94); }
 .mgroup:not([hidden]) { animation: rise 0.25s ease both; }
-.ticker span { backdrop-filter: blur(4px); }
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
   .masthead::after, .corner::after, .fd-head::before, .result-card::before, .av.photo::after { display: none; }
 }
+
+.loaderr { color: var(--red-2); font-weight: 600; margin: 14px 0 0; max-width: 56ch; }

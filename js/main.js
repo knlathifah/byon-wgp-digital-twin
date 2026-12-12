@@ -1,5 +1,5 @@
 /**
- * BYON World Grand Prix 2026 — Venue Digital Twin
+ * BYON World Grand Prix 2026: Venue Digital Twin
  * ArcGIS Maps SDK for JavaScript 5.2, loaded as ES modules from the CDN.
  * No build step: serve the folder (or publish it with GitHub Pages) and open index.html.
  */
@@ -15,6 +15,14 @@ function progress(pct, msg) {
   if (msg) $("#loadmsg").textContent = msg;
 }
 $$(".credit-name").forEach((el) => { el.textContent = CREDIT.name; });
+function showLoadError(why) {
+  const el = $("#loaderr");
+  el.textContent = `Error: the scene could not load${why ? ` (${why})` : ""}. Check your connection and that WebGL2 is available, then reload the page.`;
+  el.hidden = false;
+  $("#loadmsg").hidden = true;
+}
+window.addEventListener("unhandledrejection", () => { if (!document.body.classList.contains("ready")) showLoadError(); });
+if (!document.createElement("canvas").getContext("webgl2")) showLoadError("WebGL2 is not available in this browser");
 
 /* ------------------------------------------------------------------ */
 /* 1. SDK + data                                                       */
@@ -677,7 +685,7 @@ const rgb = (c) => `rgb(${c.join(",")})`;
   const v0 = Math.min(...all.map((p) => p[1])) - pad, v1 = Math.max(...all.map((p) => p[1])) + pad;
   const P = ([u, v]) => `${(u - u0).toFixed(2)},${(v1 - v).toFixed(2)}`;
   const H = RING.half;
-  $("#seatMap").innerHTML = `<svg viewBox="0 0 ${(u1 - u0).toFixed(1)} ${(v1 - v0).toFixed(1)}" role="group" aria-label="Seat map by ticket category">
+  $("#seatMap").innerHTML = `<svg viewBox="0 0 ${(u1 - u0).toFixed(1)} ${(v1 - v0).toFixed(1)}" role="group" aria-label="Seat map by ticket category. For keyboard use, pick a section with the menu or the arrow buttons below.">
     <rect x="${(-30 - u0).toFixed(1)}" y="${(v1 - 1.4).toFixed(1)}" width="${(30 - H).toFixed(1)}" height="2.8" class="runway"/>
     ${outs.map(({ s, pts }) => `<polygon points="${pts.map(P).join(" ")}" fill="${rgb(CATS[s.cat].color)}" data-id="${s.id}"><title>${esc(s.name)}</title></polygon>`).join("")}
     <rect x="${(-H - u0).toFixed(1)}" y="${(v1 - H).toFixed(1)}" width="${2 * H}" height="${2 * H}" class="ringbox"/>

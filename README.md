@@ -1,4 +1,4 @@
-# BYON World Grand Prix 2026 — Venue Digital Twin
+# BYON World Grand Prix 2026: Venue Digital Twin
 
 A 3D digital twin of **Indonesia Arena (GBK Senayan, Jakarta)** set up for
 **BYON World Grand Prix 2026, Saturday 12 December 2026**, built with
