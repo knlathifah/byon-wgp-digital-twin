@@ -677,7 +677,9 @@ h3 { font-size: 30px; line-height: 1.05; }
 .credit a { color: inherit; text-decoration: none; }
 .credit a:hover { text-decoration: underline; }
 .credit__sep { margin: 0 6px; }
-.esri-view-attribution { padding-left: calc(var(--credit-left) + var(--credit-w) + 12px); }
+.esri-view-attribution { padding-left: calc(var(--credit-left) + var(--credit-w)); }
+.esri-view-attribution .esri-attribution__sources { padding-left: 0; }
+.credit__sep--end { margin: 0 4px; }
 
 .tabs-arrow { position: absolute; top: 0; bottom: 0; z-index: 1; width: 44px; display: grid; place-items: center; border: 0; padding: 0; color: var(--ink); }
 .tabs-arrow[hidden] { display: none; }
