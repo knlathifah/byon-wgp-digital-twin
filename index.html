@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>BYON World Grand Prix 2026 — Venue Digital Twin</title>
+<title>BYON World Grand Prix 2026: Venue Digital Twin</title>
 <meta name="description" content="A 3D digital twin of Indonesia Arena for BYON World Grand Prix 2026: venue layout, view from any seat, exit times, all 16 fighters, the bracket and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
-<meta property="og:title" content="BYON World Grand Prix 2026 — Venue Digital Twin" />
+<meta property="og:title" content="BYON World Grand Prix 2026: Venue Digital Twin" />
 <meta property="og:description" content="Indonesia Arena in 3D: seating bowl, ring, view from your seat, exit times, the 61 kg and 67 kg brackets, the Fighter Wall and a playable fight. Built with ArcGIS Maps SDK for JavaScript." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://knlathifah.github.io/byon-wgp-digital-twin/" />
@@ -41,6 +41,7 @@
     </p>
     <div class="loadbar" role="progressbar" aria-label="Loading the scene"><span id="loadfill" class="loadbar__fill"></span></div>
     <p id="loadmsg" class="loadmsg">Loading…</p>
+    <p id="loaderr" class="loaderr" role="alert" hidden></p>
     <button id="enter" class="enter" disabled>Enter the arena</button>
   </div>
   <p class="intro__foot">Created by <b class="credit-name"></b> · Powered by Esri</p>
@@ -61,15 +62,15 @@
   <details class="card layers">
     <summary><h2>Layers &amp; lights</h2></summary>
     <label class="field">Roof
-      <select id="roofSel"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="off">Hidden</option></select>
+      <select id="roofSel" aria-label="Roof"><option value="solid">Solid</option><option value="xray">X-ray</option><option value="off">Hidden</option></select>
     </label>
-    <label class="tog"><input type="checkbox" id="lyrFacade" checked /> Facade</label>
-    <label class="tog"><input type="checkbox" id="lyrRig" checked /> Truss &amp; centre screen</label>
-    <label class="tog"><input type="checkbox" id="lyrHouse" checked /> House lights (indoors)</label>
-    <label class="tog"><input type="checkbox" id="lyrRingLights" checked /> Ring lights</label>
-    <label class="tog"><input type="checkbox" id="lyrOsm" checked /> OSM 3D buildings</label>
-    <label class="tog"><input type="checkbox" id="lyrContext" checked /> GBK &amp; transit labels</label>
-    <label class="tog"><input type="checkbox" id="lyrAccess" /> Transit access lines</label>
+    <label class="tog"><input type="checkbox" id="lyrFacade" checked aria-label="Facade" /> Facade</label>
+    <label class="tog"><input type="checkbox" id="lyrRig" checked aria-label="Truss &amp; centre screen" /> Truss &amp; centre screen</label>
+    <label class="tog"><input type="checkbox" id="lyrHouse" checked aria-label="House lights (indoors)" /> House lights (indoors)</label>
+    <label class="tog"><input type="checkbox" id="lyrRingLights" checked aria-label="Ring lights" /> Ring lights</label>
+    <label class="tog"><input type="checkbox" id="lyrOsm" checked aria-label="OSM 3D buildings" /> OSM 3D buildings</label>
+    <label class="tog"><input type="checkbox" id="lyrContext" checked aria-label="GBK &amp; transit labels" /> GBK &amp; transit labels</label>
+    <label class="tog"><input type="checkbox" id="lyrAccess" aria-label="Transit access lines" /> Transit access lines</label>
   </details>
 </aside>
 
@@ -82,8 +83,8 @@
     <button role="tab" data-tab="fighters" aria-selected="false" tabindex="-1">Fighters</button>
     <button role="tab" data-tab="sim" aria-selected="false" tabindex="-1">Fight</button>
     <button role="tab" data-tab="seat" aria-selected="false" tabindex="-1">Seats</button>
-    <button role="tab" data-tab="analysis" aria-selected="false" tabindex="-1">Analysis</button>
-    <button role="tab" data-tab="vision" aria-selected="false" tabindex="-1">Vision</button>
+    <button role="tab" data-tab="analysis" aria-selected="false" tabindex="-1">3D tools</button>
+    <button role="tab" data-tab="vision" aria-selected="false" tabindex="-1">Arena idea</button>
   </nav>
 
   <div class="panes">
@@ -175,7 +176,7 @@
       <button type="button" id="seatTake" class="btn primary wide">Sit here</button>
       <div class="meter" aria-hidden="true"><span id="seatMeter"></span></div>
       <dl id="seatStats" class="kv"></dl>
-      <label class="tog"><input type="checkbox" id="seatLos" /> Test the line of sight to the ring</label>
+      <label class="tog"><input type="checkbox" id="seatLos" aria-label="Test the line of sight to the ring" /> Test the line of sight to the ring</label>
       <p id="losResult" class="note" aria-live="polite"></p>
       <fieldset class="seg-radio">
         <legend>Colour the stands by</legend>
@@ -212,7 +213,7 @@
       <h3>From fight night to a national combat sports arena</h3>
       <p>Combat sports audiences in Indonesia are growing, and local promoters have shown that a fight night can sell out arenas and pay-per-view. A purpose-built boxing and combat sports arena, especially one facilitated by the Ministry of Youth and Sports (Kemenpora), could host international events year-round and bring in foreign visitors and foreign-exchange earnings. The big decisions behind it can be tested first in a digital twin like this one.</p>
       <ol class="vlist">
-        <li><b>Where should it be built?</b> Compare transit access, hotel supply, population and available land before choosing a site. Here: Analysis → transit access.</li>
+        <li><b>Where should it be built?</b> Compare transit access, hotel supply, population and available land before choosing a site. Here: 3D tools → transit access.</li>
         <li><b>How many seats, and how close?</b> A multi-purpose arena is laid out for a basketball court; a ring-only arena can pull the stands in. The per-section view score shows the difference. Here: Seats → View score.</li>
         <li><b>Can everyone get out safely?</b> Exit times per section, checked against an 8-minute planning benchmark, show where more exit width is needed. Here: Seats → Exit time.</li>
         <li><b>Does every seat see the ring?</b> Line of sight and viewsheds from each section check for blocking by the rig, screen and columns.</li>
@@ -228,7 +229,7 @@
         <li><b>Site selection &amp; economics</b> (ArcGIS Business Analyst, ArcGIS Urban) compares candidate sites and catchments.</li>
       </ul>
       <dl class="kv">
-        <div><dt>Seats in this model (estimate)</dt><dd><span id="seatTotal">—</span></dd></div>
+        <div><dt>Seats in this model (estimate)</dt><dd><span id="seatTotal">…</span></dd></div>
         <div><dt>Official capacity of Indonesia Arena</dt><dd>16,500</dd></div>
       </dl>
     </section>
@@ -237,7 +238,7 @@
 
 <!-- Bottom time + weather bar -->
 <div class="timebar" role="group" aria-label="Time and weather">
-  <span id="timeLabel" class="timebar__label">—</span>
+  <span id="timeLabel" class="timebar__label">…</span>
   <input id="timeSlider" type="range" min="0" max="1439" step="5" value="720" aria-label="Time of day (WIB)" />
   <button type="button" id="btnFightNight" class="chip">Fight night</button>
   <button type="button" id="btnNow" class="chip">Now</button>
