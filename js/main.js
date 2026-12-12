@@ -24,6 +24,7 @@ function showLoadError(why) {
   $("#loadmsg").hidden = true;
 }
 window.addEventListener("unhandledrejection", () => { if (!document.body.classList.contains("ready")) showLoadError(); });
+window.addEventListener("error", (e) => { if (!document.body.classList.contains("ready")) showLoadError(e.message); });
 if (!document.createElement("canvas").getContext("webgl2")) showLoadError("WebGL2 is not available in this browser");
 
 /* ------------------------------------------------------------------ */
@@ -209,7 +210,7 @@ function applyTime() {
   const d = new Date(`${timeState.date}T12:00:00+07:00`);
   $("#timeLabel").textContent = `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })} · ${hh}:${mm} WIB`;
   $("#timeSlider").value = timeState.minutes;
-  $("#timeSlider").setAttribute("aria-valuetext", `${h12}:${mm} ${ap} WIB`);
+  $("#timeSlider").setAttribute("aria-valuetext", `${hh}:${mm} WIB`);
 }
 $("#timeSlider").addEventListener("input", (e) => { timeState.minutes = Number(e.target.value); applyTime(); });
 $("#btnFightNight").addEventListener("click", () => { timeState.date = "2026-12-12"; timeState.minutes = 12 * 60; applyTime(); });
