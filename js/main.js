@@ -92,7 +92,7 @@ try {
   new Zoom({ view, layout: "horizontal", container: $("#navZoom") });
   new NavigationToggle({ view, layout: "horizontal", container: $("#navTog") });
   new Compass({ view, container: $("#navCompass") });
-  view.ui.components = ["attribution"];
+  view.ui.components = [];
 } catch (e) { console.warn("Navigation widgets not moved:", e); $(".tb-nav").hidden = true; }
 progress(48, "Measuring the arena floor elevation…");
 
