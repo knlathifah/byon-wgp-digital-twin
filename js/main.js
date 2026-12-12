@@ -310,7 +310,7 @@ $$("input[name=seatMode]").forEach((r) => r.addEventListener("change", (e) => {
 /* 7. Dock tabs                                                        */
 /* ------------------------------------------------------------------ */
 function openTab(id, { reveal = true } = {}) {
-  $$(".tabs [role=tab]").forEach((t) => { const on = t.dataset.tab === id; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+  $$(".tabs [role=tab]").forEach((t) => { const on = t.dataset.tab === id; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; if (on) t.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   $$(".dock .pane").forEach((p) => {
     const show = p.id === `pane-${id}`;
     if (show && p.hidden) { p.classList.remove("pane-in"); void p.offsetWidth; p.classList.add("pane-in"); }   // replay the entrance
