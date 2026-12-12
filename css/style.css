@@ -116,10 +116,10 @@ select { background: var(--glass-2); border: 1px solid var(--line); border-radiu
 /* ---------- dock ---------- */
 .dock { position: fixed; top: 16px; right: 16px; bottom: 84px; width: var(--dock-w); display: flex; flex-direction: column; z-index: 6; }
 .dock__toggle { display: none; }
-.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 0 6px; flex: none; }
+.tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-bottom: 1px solid var(--line); padding: 0 6px; flex: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs [role="tab"] {
-  flex: none; background: none; border: 0; padding: 12px 8px 10px; min-height: 44px; color: var(--muted);
+  flex: none; white-space: nowrap; background: none; border: 0; padding: 12px 8px 10px; min-height: 44px; color: var(--muted);
   font: 600 15.5px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 2px solid transparent;
 }
 .tabs [role="tab"][aria-selected="true"] { color: #fff; border-bottom-color: var(--red); }
