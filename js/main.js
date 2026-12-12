@@ -370,9 +370,9 @@ $("#dockToggle").addEventListener("click", () => document.body.classList.toggle(
 /* ---------- Event pane ---------- */
 function countdown() {
   const ms = new Date(FIGHT_NIGHT) - new Date();
-  if (ms <= 0) { $("#countdown").innerHTML = "<b>Fight night is on (or over)</b>"; return; }
-  const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.floor((ms % 36e5) / 6e4);
   const el = $("#countdown");
+  if (ms <= 0) { el.innerHTML = ""; el.style.display = "none"; return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5), m = Math.floor((ms % 36e5) / 6e4);
   if (el.children.length !== 3) el.innerHTML = `<span><b></b> days</span><span><b></b> hours</span><span><b></b> minutes</span>`;
   [d, h, m].forEach((v, i) => {
     const b = el.children[i].firstElementChild;
