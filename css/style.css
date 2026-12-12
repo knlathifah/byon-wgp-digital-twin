@@ -69,8 +69,8 @@ code { font-size: 0.92em; background: rgba(255,255,255,0.07); padding: 0 4px; bo
 .intro__foot { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 12px; margin: 0; }
 
 /* ---------- shared panel bits ---------- */
-.rail, .dock, .timebar, .credit { opacity: 0; transition: opacity 0.6s ease 0.3s; }
-body.ready .rail, body.ready .dock, body.ready .timebar, body.ready .credit { opacity: 1; }
+.rail, .dock, .timebar, .credit, .topbar, .iconrail, .viewbar, .layers { opacity: 0; transition: opacity 0.6s ease 0.3s; }
+body.ready .rail, body.ready .dock, body.ready .timebar, body.ready .credit, body.ready .topbar, body.ready .iconrail, body.ready .viewbar, body.ready .layers { opacity: 1; }
 .card, .masthead, .dock, .timebar, .hud, .credit {
   background: var(--glass);
   border: 1px solid var(--line); border-radius: var(--radius);
@@ -578,3 +578,49 @@ h3 { font-size: 30px; line-height: 1.05; }
 .badge { background: #f4f4f5; }
 .loadbar__fill { background: var(--red); animation: none; }
 @media (max-width: 760px) { .ticketlink { display: none; } }
+
+
+/* ================================================================== */
+/* Layout 001: top bar, section rail, viewpoint bar, as in the mockup.  */
+/* Desktop only. Below 761px the old stacked layout stays.              */
+/* ================================================================== */
+.topbar, .iconrail { display: none; }
+@media (min-width: 761px) {
+  :root { --top-h: 64px; --irail-w: 96px; }
+  .topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--top-h); z-index: 8; display: flex; align-items: center; gap: 12px 24px; padding: 0 20px; background: var(--bg); border-bottom: 1px solid var(--line); border-radius: 0; }
+  .topbar__logo { width: 44px; height: 44px; object-fit: contain; flex: none; }
+  .topbar__title { flex: 1; min-width: 0; }
+  .topbar__title h1 { margin: 0; font-size: 28px; line-height: 1; letter-spacing: 0; }
+  .topbar__title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar__date { margin: 0; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .topbar .ticketlink { flex: none; padding: 0 16px; }
+  .iconrail { position: fixed; top: var(--top-h); left: 0; bottom: 0; width: var(--irail-w); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); scrollbar-width: none; }
+  .ir { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 80px; min-height: 68px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: 500 13px "Barlow", sans-serif; flex: none; transition: background-color 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .ir:hover { background: var(--glass-2); color: var(--ink); }
+  .ir:active { transform: scale(0.97); }
+  .ir[aria-current="true"] { background: #26262a; color: var(--ink); }
+  .rail { display: none; }
+  .dock { top: calc(var(--top-h) + 16px); bottom: 16px; }
+  .viewbar { position: fixed; z-index: 4; left: calc(var(--irail-w) + 16px); right: calc(var(--dock-w) + 32px); bottom: 64px; padding: 8px 12px; }
+  .viewbar h2 { margin: 0 0 6px; }
+  .viewbar .views { display: flex; flex-wrap: wrap; gap: 6px; }
+  .viewbar .views button { border: 1px solid var(--ctl); border-radius: 6px; min-height: 40px; }
+  .viewbar .views button[aria-pressed="true"] { border-color: #f4f4f5; }
+  .timebar { top: calc(var(--top-h) + 16px); bottom: auto; left: calc(var(--irail-w) + 16px); right: auto; max-width: min(640px, calc(100vw - var(--irail-w) - var(--dock-w) - 300px)); flex-wrap: wrap; }
+  .layers { position: fixed; z-index: 4; top: calc(var(--top-h) + 16px); right: calc(var(--dock-w) + 32px); left: auto; width: 240px; max-height: calc(100vh - 200px); overflow-y: auto; margin: 0; }
+  .credit { left: calc(var(--irail-w) + 16px); width: auto; }
+  .esri-ui-top-left { margin: calc(var(--top-h) + 88px) 0 0 var(--irail-w); }
+  body.gaming .topbar, body.gaming .iconrail, body.gaming .viewbar, body.gaming .layers { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .topbar__date { display: none; }
+}
+@media (max-width: 760px) {
+  .viewbar { position: fixed; top: 56px; left: 8px; right: 8px; z-index: 5; padding: 6px; overflow-x: auto; }
+  .viewbar h2, .viewbar #viewNote { display: none; }
+  .viewbar .views { display: flex; }
+  .viewbar .views button { flex: none; }
+  .timebar { flex-wrap: wrap; }
+  .timebar__label { flex: none; }
+  .timebar input[type="range"] { flex: 1 1 120px; }
+}

@@ -316,8 +316,10 @@ function openTab(id, { reveal = true } = {}) {
     if (show && p.hidden) { p.classList.remove("pane-in"); void p.offsetWidth; p.classList.add("pane-in"); }   // replay the entrance
     p.hidden = !show;
   });
+  $$(".iconrail [data-open]").forEach((b) => { if (b.dataset.open === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   if (reveal) document.body.classList.add("dock-open");
 }
+$$(".iconrail [data-open]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.open)));
 $(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) openTab(t.dataset.tab); });
 $(".tabs").addEventListener("keydown", (e) => {
   if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
