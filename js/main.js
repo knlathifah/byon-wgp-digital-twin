@@ -180,12 +180,13 @@ const haversine = (a, b) => {
 };
 const arenaLL = [ARENA.lon, ARENA.lat];
 const KIND = { MRT: [0, 140, 200], KRL: [230, 90, 30], TJ: [30, 90, 200], Bus: [120, 120, 130] };
-function labelSymbol(text, color, size = 11) {
+// Indonesia Arena is the one red box; every other point keeps its colour in smaller type
+function labelSymbol(text, color, size = 9, bg = [10, 10, 14, 0.78]) {
   return {
     type: "point-3d",
     symbolLayers: [
       { type: "icon", resource: { primitive: "circle" }, material: { color }, size: 11, outline: { color: "white", size: 1.5 } },
-      { type: "text", text, size, material: { color: "white" }, background: { color: [10, 10, 14, 0.78] }, verticalAlignment: "bottom", font: { family: "sans-serif", weight: "bold" } },
+      { type: "text", text, size, material: { color: "white" }, background: { color: bg }, verticalAlignment: "bottom", font: { family: "sans-serif", weight: "bold" } },
     ],
     verticalOffset: { screenLength: 46, maxWorldLength: 260, minWorldLength: 18 },
     callout: { type: "line", size: 1, color: [255, 255, 255, 0.85] },
@@ -193,7 +194,7 @@ function labelSymbol(text, color, size = 11) {
 }
 for (const t of CTX.transit) {
   t.dist = haversine(arenaLL, [t.lon, t.lat]);
-  contextLayer.add(new Graphic({ geometry: new Point({ longitude: t.lon, latitude: t.lat }), symbol: labelSymbol(t.name, KIND[t.kind]), attributes: { kind: "transit" } }));
+  contextLayer.add(new Graphic({ geometry: new Point({ longitude: t.lon, latitude: t.lat }), symbol: labelSymbol(t.name, KIND[t.kind], 9), attributes: { kind: "transit" } }));
   accessLayer.add(new Graphic({
     geometry: { type: "polyline", paths: [[arenaLL, [t.lon, t.lat]]], spatialReference: { wkid: 4326 } },
     symbol: { type: "simple-line", color: [...KIND[t.kind], 0.95], width: 3, style: "dash" },
@@ -201,12 +202,12 @@ for (const t of CTX.transit) {
 }
 for (const l of CTX.landmarks) {
   l.dist = haversine(arenaLL, [l.lon, l.lat]);
-  contextLayer.add(new Graphic({ geometry: new Point({ longitude: l.lon, latitude: l.lat, z: 30 }), symbol: labelSymbol(l.short, [212, 167, 44], 12), attributes: { kind: "landmark" } }));
+  contextLayer.add(new Graphic({ geometry: new Point({ longitude: l.lon, latitude: l.lat, z: 30 }), symbol: labelSymbol(l.short, [212, 167, 44], 9), attributes: { kind: "landmark" } }));
 }
-contextLayer.add(new Graphic({ geometry: new Point({ longitude: ARENA.lon, latitude: ARENA.lat, z: 46 }), symbol: labelSymbol("Indonesia Arena", [225, 18, 38], 13) }));
+contextLayer.add(new Graphic({ geometry: new Point({ longitude: ARENA.lon, latitude: ARENA.lat, z: 46 }), symbol: { ...labelSymbol("Indonesia Arena", [225, 18, 38], 14, [227, 24, 45, 0.95]), verticalOffset: { screenLength: 84, maxWorldLength: 420, minWorldLength: 30 } } }));
 {
   const [lon, lat] = frame.lonlat((WALL.u0 + WALL.u1) / 2, WALL.v - 1);
-  contextLayer.add(new Graphic({ geometry: new Point({ longitude: lon, latitude: lat, z: 4 }), symbol: { ...labelSymbol("Fighter Wall", [212, 167, 44], 11), verticalOffset: { screenLength: 30, maxWorldLength: 60, minWorldLength: 4 } }, attributes: { kind: "fighterWall" } }));
+  contextLayer.add(new Graphic({ geometry: new Point({ longitude: lon, latitude: lat, z: 4 }), symbol: { ...labelSymbol("Fighter Wall", [212, 167, 44], 9), verticalOffset: { screenLength: 30, maxWorldLength: 60, minWorldLength: 4 } }, attributes: { kind: "fighterWall" } }));
 }
 
 /* ------------------------------------------------------------------ */
