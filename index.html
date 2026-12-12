@@ -80,9 +80,11 @@
 
 <!-- Viewpoints -->
 <section class="card viewbar" aria-label="Viewpoints">
-  <h2>Viewpoint</h2>
-  <div id="views" class="views"></div>
-  <p id="viewNote" class="note"></p>
+  <button type="button" id="viewToggle" class="viewtoggle" aria-expanded="false" aria-controls="viewMenu"><span class="viewtoggle__k">Viewpoint</span><span id="viewCur" class="viewtoggle__v">Choose a view</span><svg class="viewtoggle__ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="viewMenu" class="viewmenu">
+    <div id="views" class="views"></div>
+    <p id="viewNote" class="note"></p>
+  </div>
 </section>
 
 <!-- Layers & lights -->
@@ -102,6 +104,7 @@
 
 <!-- Right dock -->
 <aside class="dock" aria-label="Event information">
+  <button id="dockClose" class="dock__close" type="button" aria-label="Close the panel"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="dockToggle" class="dock__toggle" type="button" aria-label="Open or close the panel">Panel</button>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="event" aria-selected="true">Event</button>
@@ -255,10 +258,13 @@
 
 <!-- Bottom time + weather bar -->
 <div class="timebar" role="group" aria-label="Time and weather">
-  <span id="timeLabel" class="timebar__label">…</span>
-  <input id="timeSlider" type="range" min="0" max="1439" step="5" value="720" aria-label="Time of day (WIB)" />
-  <button type="button" id="btnFightNight" class="chip">Fight night</button>
-  <button type="button" id="btnNow" class="chip">Now</button>
+  <div class="tb-row">
+    <span id="timeLabel" class="timebar__label">…</span>
+    <input id="timeSlider" type="range" min="0" max="1439" step="5" value="720" aria-label="Time of day (WIB)" />
+    <button type="button" id="btnFightNight" class="chip">Fight night</button>
+    <button type="button" id="btnNow" class="chip">Now</button>
+  </div>
+  <div class="tb-row">
   <span id="lightBadge" class="badge" hidden title="Inside the arena, or with the roof opened up, the scene uses the house lights (VirtualLighting) instead of the sun, and outdoor rain or fog is not drawn">Indoors</span>
   <select id="weatherSel" aria-label="Weather">
     <option value="sunny" selected>Clear</option>
@@ -269,6 +275,8 @@
     <option value="forecast" disabled>Forecast for 12 Dec</option>
   </select>
   <a class="wxcredit" href="https://open-meteo.com/" target="_blank" rel="noopener" title="Live Jakarta weather and the fight-night forecast come from Open-Meteo, CC BY 4.0">Open-Meteo</a>
+    <div class="tb-nav" role="group" aria-label="Map navigation"><div id="navZoom"></div><div id="navTog"></div><div id="navCompass"></div></div>
+  </div>
 </div>
 
 <!-- Walkout HUD -->

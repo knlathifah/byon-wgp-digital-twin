@@ -80,11 +80,20 @@ window.__view = view;
 await view.when();
 // Keep the SDK's own controls clear of the rail and dock.
 const padUI = () => {
-  const narrow = innerWidth <= 760, rail = (innerWidth <= 900 ? 220 : 252) + 32, dock = (innerWidth <= 900 ? 340 : 392) + 32;
-  view.ui.padding = narrow ? { top: 8, left: 8, right: 8, bottom: 8 } : { top: 16, left: 16, right: 16, bottom: 16 };
-  view.padding = narrow ? { top: 60, left: 0, right: 0, bottom: 100 } : { top: 0, left: rail - 16, right: dock - 16, bottom: 60 };
+  const narrow = innerWidth <= 760, dockOpen = document.body.classList.contains("dock-open"), dock = (innerWidth <= 900 ? 340 : 392) + 32;
+  view.ui.padding = narrow ? { top: 8, left: 8, right: 8, bottom: 8 } : { top: 16, left: 16, right: dockOpen ? dock : 16, bottom: 16 };
+  view.padding = narrow ? { top: 60, left: 0, right: 0, bottom: 100 } : { top: 64, left: 96, right: dockOpen ? dock - 16 : 0, bottom: 60 };
 };
 padUI(); addEventListener("resize", padUI);
+new MutationObserver(padUI).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+// Zoom, pan/rotate and compass live in the time bar. The default controls stay if the widgets fail to load.
+try {
+  const [Zoom, NavigationToggle, Compass] = await Promise.all(["widgets/Zoom", "widgets/NavigationToggle", "widgets/Compass"].map(load));
+  new Zoom({ view, layout: "horizontal", container: $("#navZoom") });
+  new NavigationToggle({ view, layout: "horizontal", container: $("#navTog") });
+  new Compass({ view, container: $("#navCompass") });
+  view.ui.components = ["attribution"];
+} catch (e) { console.warn("Navigation widgets not moved:", e); $(".tb-nav").hidden = true; }
 progress(48, "Measuring the arena floor elevation…");
 
 // The floor sits on the highest terrain sample inside the footprint, so the
@@ -282,10 +291,15 @@ async function goView(id, animate = true) {
   if (v.access) { accessLayer.visible = true; $("#lyrAccess").checked = true; }
   $$("#views button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
   $("#viewNote").textContent = v.note; $("#viewNote").hidden = !v.note;
+  $("#viewCur").textContent = v.name; setViewMenu(false);
   try { await view.goTo(v.cam(), { animate, duration: animate ? 2200 : 0, easing: "in-out-cubic" }); } catch { /* interrupted */ }
 }
 $("#views").innerHTML = VIEWS.map((v, i) => `<button type="button" data-id="${v.id}" aria-pressed="false"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(v.name)}</button>`).join("");
 $("#views").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) goView(b.dataset.id); });
+function setViewMenu(open) { $(".viewbar").classList.toggle("open", open); $("#viewToggle").setAttribute("aria-expanded", String(open)); }
+$("#viewToggle").addEventListener("click", () => setViewMenu(!$(".viewbar").classList.contains("open")));
+addEventListener("keydown", (e) => { if (e.key === "Escape" && $(".viewbar").classList.contains("open")) { setViewMenu(false); $("#viewToggle").focus(); } });
+addEventListener("pointerdown", (e) => { if (!e.target.closest(".viewbar")) setViewMenu(false); });
 
 /* ------------------------------------------------------------------ */
 /* 6. Layers panel                                                     */
@@ -319,7 +333,11 @@ function openTab(id, { reveal = true } = {}) {
   $$(".iconrail [data-open]").forEach((b) => { if (b.dataset.open === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   if (reveal) document.body.classList.add("dock-open");
 }
-$$(".iconrail [data-open]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.open)));
+const closeDock = () => document.body.classList.remove("dock-open");
+$$(".iconrail [data-open]").forEach((b) => b.addEventListener("click", () => {
+  if (document.body.classList.contains("dock-open") && b.getAttribute("aria-current") === "true") closeDock(); else openTab(b.dataset.open);
+}));
+$("#dockClose").addEventListener("click", closeDock);
 $(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) openTab(t.dataset.tab); });
 $(".tabs").addEventListener("keydown", (e) => {
   if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
@@ -845,7 +863,7 @@ enter.disabled = false; enter.focus();
 enter.addEventListener("click", async () => {
   $("#intro").classList.add("gone");
   document.body.classList.add("ready");
-  openTab("event", { reveal: innerWidth > 760 });
+  openTab("event", { reveal: false });
   await goView("exterior");
 }, { once: true });
 window.__app = { view, arena, fight, frame, goView, openTab, startFight, showFighter, prepareFight, setMode };

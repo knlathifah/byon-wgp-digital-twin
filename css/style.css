@@ -611,7 +611,6 @@ h3 { font-size: 30px; line-height: 1.05; }
   .timebar { top: calc(var(--top-h) + 16px); bottom: auto; left: calc(var(--irail-w) + 16px); right: auto; max-width: min(640px, calc(100vw - var(--irail-w) - var(--dock-w) - 300px)); flex-wrap: wrap; }
   .layers { position: fixed; z-index: 4; top: calc(var(--top-h) + 16px); right: calc(var(--dock-w) + 32px); left: auto; width: 240px; max-height: calc(100vh - 200px); overflow-y: auto; margin: 0; }
   .credit { left: calc(var(--irail-w) + 16px); width: auto; }
-  .esri-ui-top-left { margin: calc(var(--top-h) + 88px) 0 0 var(--irail-w); }
   body.gaming .topbar, body.gaming .iconrail, body.gaming .viewbar, body.gaming .layers { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -632,3 +631,44 @@ h3 { font-size: 30px; line-height: 1.05; }
 .credit b, .credit a { color: inherit; font-weight: 400; }
 .credit a:hover { color: var(--ink); }
 .credit span + span::before { content: "\00b7"; margin: 0 6px; }
+
+/* ================================================================== */
+/* Layout 002: viewpoint dropdown, panel closed by default, two-row    */
+/* time bar that also holds the map navigation buttons.                */
+/* ================================================================== */
+.tb-nav[hidden] { display: none; }
+@media (min-width: 761px) {
+  :root { --dock-used: 0px; }
+  body.dock-open { --dock-used: calc(var(--dock-w) + 16px); }
+  .dock { transform: translateX(calc(100% + 32px)); visibility: hidden; transition: transform 0.3s ease, visibility 0s linear 0.3s, opacity 0.6s; }
+  body.dock-open .dock { transform: none; visibility: visible; transition: transform 0.3s ease, visibility 0s, opacity 0.6s; }
+  .dock__close { position: absolute; top: 1px; right: 1px; z-index: 2; width: 44px; height: 48px; display: grid; place-items: center; border: 0; border-left: 1px solid var(--line); border-radius: 0 var(--radius) 0 0; background: var(--glass); color: var(--muted); }
+  .dock__close:hover { background: var(--glass-2); color: var(--ink); }
+  .tabs { padding-right: 44px; }
+  .layers { right: calc(var(--dock-used) + 16px); }
+
+  .viewbar { right: auto; width: 248px; padding: 0; display: flex; flex-direction: column-reverse; }
+  .viewtoggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--ink); text-align: left; }
+  .viewtoggle__k { font-size: 12px; color: var(--muted); }
+  .viewtoggle__v { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .viewtoggle__ico { flex: none; transition: transform 0.2s; }
+  .viewbar.open .viewtoggle__ico { transform: rotate(180deg); }
+  .viewmenu { display: none; padding: 6px; border-bottom: 1px solid var(--line); max-height: calc(100vh - 260px); overflow-y: auto; }
+  .viewbar.open .viewmenu { display: block; }
+  .viewbar .views { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+  .viewbar .views button { width: 100%; justify-content: flex-start; text-align: left; min-height: 36px; }
+  .viewmenu .note { margin: 8px 6px 4px; }
+
+  .timebar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 6px; padding: 8px 10px; width: max-content; max-width: calc(100vw - var(--irail-w) - var(--dock-used) - 48px); }
+  .tb-row { display: flex; align-items: center; gap: 8px; }
+  .tb-row .timebar__label { font-size: 13px; }
+  .tb-row input[type="range"] { flex: none; width: 168px; min-height: 24px; }
+  .timebar .chip { min-height: 28px; padding: 2px 10px; font-size: 12px; }
+  .timebar select { min-height: 28px; font-size: 12px; padding: 0 8px; }
+  .tb-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .tb-nav .esri-widget--button { width: 30px; height: 30px; }
+}
+@media (max-width: 760px) {
+  .viewtoggle, .dock__close, .tb-nav { display: none; }
+  .tb-row { display: contents; }
+}
