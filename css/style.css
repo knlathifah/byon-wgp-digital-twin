@@ -617,7 +617,7 @@ h3 { font-size: 30px; line-height: 1.05; }
   .timebar { top: calc(var(--top-h) + 16px); bottom: auto; left: calc(var(--irail-w) + 16px); right: auto; max-width: min(640px, calc(100vw - var(--irail-w) - var(--dock-w) - 300px)); flex-wrap: wrap; }
   .layers { position: fixed; z-index: 4; top: calc(var(--top-h) + 16px); right: calc(var(--dock-w) + 32px); left: auto; width: 240px; max-height: calc(100vh - 200px); overflow-y: auto; margin: 0; }
   .credit { left: calc(var(--irail-w) + 16px); width: auto; }
-  body.gaming .topbar, body.gaming .iconrail, body.gaming .viewbar, body.gaming .layers { display: none; }
+  body.gaming .viewbar, body.gaming .layers { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .topbar__date { display: none; }
@@ -706,5 +706,14 @@ h3 { font-size: 30px; line-height: 1.05; }
   .timebar .chip { min-height: 24px; padding: 0 8px; font-size: 12px; }
   .timebar select { min-height: 24px; font-size: 12px; padding: 0 6px; }
   .viewbar { bottom: 24px; }
-  body.gaming .mapnav { display: none; }
+  body.gaming .mapnav, body.gaming .timebar { display: none; }
+}
+
+/* ================================================================== */
+/* Fight mode: the map controls step aside, but the top bar and the    */
+/* section rail stay, so a viewer can leave the fight at any point.    */
+/* ================================================================== */
+@media (min-width: 761px) {
+  body.gaming .gbar { top: calc(var(--top-h) + 12px); left: calc(var(--irail-w) + 16px); right: calc(var(--dock-used) + 16px); width: auto; max-width: 900px; margin: 0 auto; transform: none; }
+  body.gaming .pad { right: calc(var(--dock-used) + 16px); }
 }
