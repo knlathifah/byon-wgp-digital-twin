@@ -340,6 +340,16 @@ $$(".iconrail [data-open]").forEach((b) => b.addEventListener("click", () => {
   if (document.body.classList.contains("dock-open") && b.getAttribute("aria-current") === "true") closeDock(); else openTab(b.dataset.open);
 }));
 $("#dockClose").addEventListener("click", closeDock);
+const tabStrip = $(".dock .tabs"), tabPrev = $(".tabs-arrow--prev"), tabNext = $(".tabs-arrow--next");
+const syncTabArrows = () => {
+  const max = tabStrip.scrollWidth - tabStrip.clientWidth;
+  tabPrev.hidden = tabStrip.scrollLeft <= 1;
+  tabNext.hidden = tabStrip.scrollLeft >= max - 1;
+};
+tabPrev.addEventListener("click", () => tabStrip.scrollBy({ left: -tabStrip.clientWidth * 0.7 }));
+tabNext.addEventListener("click", () => tabStrip.scrollBy({ left: tabStrip.clientWidth * 0.7 }));
+tabStrip.addEventListener("scroll", syncTabArrows, { passive: true });
+new ResizeObserver(syncTabArrows).observe(tabStrip);
 $(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) openTab(t.dataset.tab); });
 $(".tabs").addEventListener("keydown", (e) => {
   if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
